@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" font-family="sans-serif" font-size="12">
+<rect width="760" height="430" fill="white"/>
+<text x="20" y="26" font-size="16" fill="#222">При ΔNLL ≈ 0.025 SZ, KLT, E8 и RVQ сходятся к 1.8–2.0 бит/эл.</text>
+<text x="20" y="48" fill="#555">Ниже 1.5 бит/эл. работает только RVQ. ΔNLL — среднее по wiki и code, продолжение 2048 токенов.</text>
+<g transform="translate(70,70)"><line x1="0" x2="16" y1="-4" y2="-4" stroke="#2a6fdb" stroke-width="2.5"/><circle cx="8" cy="-4" r="3.5" fill="#2a6fdb"/><text x="22" y="0" fill="#555">SZ</text></g>
+<g transform="translate(290,70)"><line x1="0" x2="16" y1="-4" y2="-4" stroke="#e8590c" stroke-width="2.5"/><circle cx="8" cy="-4" r="3.5" fill="#e8590c"/><text x="22" y="0" fill="#555">KLT joint</text></g>
+<g transform="translate(510,70)"><line x1="0" x2="16" y1="-4" y2="-4" stroke="#2f9e44" stroke-width="2.5"/><circle cx="8" cy="-4" r="3.5" fill="#2f9e44"/><text x="22" y="0" fill="#555">E8 по KLT</text></g>
+<g transform="translate(70,88)"><line x1="0" x2="16" y1="-4" y2="-4" stroke="#9c36b5" stroke-width="2.5"/><circle cx="8" cy="-4" r="3.5" fill="#9c36b5"/><text x="22" y="0" fill="#555">TurboQuant (центр.)</text></g>
+<g transform="translate(290,88)"><line x1="0" x2="16" y1="-4" y2="-4" stroke="#c92a2a" stroke-width="2.5"/><circle cx="8" cy="-4" r="3.5" fill="#c92a2a"/><text x="22" y="0" fill="#555">RVQ</text></g>
+<g transform="translate(510,88)"><line x1="0" x2="16" y1="-4" y2="-4" stroke="#5c7cfa" stroke-width="2.5"/><circle cx="8" cy="-4" r="3.5" fill="#5c7cfa"/><text x="22" y="0" fill="#555">KIVI</text></g>
+<line x1="70" x2="730" y1="380.0" y2="380.0" stroke="#e5e5e5"/><text x="62" y="384.0" text-anchor="end" fill="#555">0.00</text>
+<line x1="70" x2="730" y1="324.1666666666667" y2="324.1666666666667" stroke="#e5e5e5"/><text x="62" y="328.1666666666667" text-anchor="end" fill="#555">0.05</text>
+<line x1="70" x2="730" y1="268.3333333333333" y2="268.3333333333333" stroke="#e5e5e5"/><text x="62" y="272.3333333333333" text-anchor="end" fill="#555">0.10</text>
+<line x1="70" x2="730" y1="212.5" y2="212.5" stroke="#e5e5e5"/><text x="62" y="216.5" text-anchor="end" fill="#555">0.15</text>
+<line x1="70" x2="730" y1="156.66666666666666" y2="156.66666666666666" stroke="#e5e5e5"/><text x="62" y="160.66666666666666" text-anchor="end" fill="#555">0.20</text>
+<text x="16" y="246.0" transform="rotate(-90 16 246.0)" text-anchor="middle" fill="#555">ΔNLL, нат/токен</text>
+<line x1="70" x2="730" y1="380" y2="380" stroke="#888"/>
+<text x="106.66666666666666" y="398" text-anchor="middle" fill="#555">1</text>
+<text x="198.3333333333333" y="398" text-anchor="middle" fill="#555">1.5</text>
+<text x="289.99999999999994" y="398" text-anchor="middle" fill="#555">2</text>
+<text x="381.66666666666663" y="398" text-anchor="middle" fill="#555">2.5</text>
+<text x="473.3333333333333" y="398" text-anchor="middle" fill="#555">3</text>
+<text x="565.0" y="398" text-anchor="middle" fill="#555">3.5</text>
+<text x="656.6666666666666" y="398" text-anchor="middle" fill="#555">4</text>
+<text x="400.0" y="420" text-anchor="middle" fill="#555">Бит на элемент после DE (fp16 = 16)</text>
+<line x1="70" x2="730" y1="352.0833333333333" y2="352.0833333333333" stroke="#999" stroke-dasharray="4 4"/><text x="730" y="346.0833333333333" text-anchor="end" fill="#555">ΔNLL = 0.025</text>
+<path d="M220.3,299.6 L260.7,352.1 L315.7,362.1 L484.3,374.4" fill="none" stroke="#2a6fdb" stroke-width="2"/>
+<circle cx="220.3" cy="299.6" r="4" fill="#2a6fdb"><title>SZ, α=1.5: 1.62 бит/эл., ΔNLL +0.072</title></circle>
+<circle cx="260.7" cy="352.1" r="4" fill="#2a6fdb"><title>SZ, α=1.25: 1.84 бит/эл., ΔNLL +0.025</title></circle>
+<circle cx="315.7" cy="362.1" r="4" fill="#2a6fdb"><title>SZ, α=1.0: 2.14 бит/эл., ΔNLL +0.016</title></circle>
+<circle cx="484.3" cy="374.4" r="4" fill="#2a6fdb"><title>SZ, α=0.5: 3.06 бит/эл., ΔNLL +0.005</title></circle>
+<path d="M293.7,349.9 L405.5,371.6 L533.8,377.8 L713.5,379.4" fill="none" stroke="#e8590c" stroke-width="2"/>
+<circle cx="293.7" cy="349.9" r="4" fill="#e8590c"><title>KLT joint, α=0.8: 2.02 бит/эл., ΔNLL +0.027</title></circle>
+<circle cx="405.5" cy="371.6" r="4" fill="#e8590c"><title>KLT joint, α=0.5: 2.63 бит/эл., ΔNLL +0.0075</title></circle>
+<circle cx="533.8" cy="377.8" r="4" fill="#e8590c"><title>KLT joint, α=0.3: 3.33 бит/эл., ΔNLL +0.002</title></circle>
+<circle cx="713.5" cy="379.4" r="4" fill="#e8590c"><title>KLT joint, α=0.15: 4.31 бит/эл., ΔNLL +0.0005</title></circle>
+<path d="M231.3,338.7 L280.8,352.1 L392.7,369.4 L519.2,377.8" fill="none" stroke="#2f9e44" stroke-width="2"/>
+<circle cx="231.3" cy="338.7" r="4" fill="#2f9e44"><title>E8 по KLT, α=1.0: 1.68 бит/эл., ΔNLL +0.037</title></circle>
+<circle cx="280.8" cy="352.1" r="4" fill="#2f9e44"><title>E8 по KLT, α=0.8: 1.95 бит/эл., ΔNLL +0.025</title></circle>
+<circle cx="392.7" cy="369.4" r="4" fill="#2f9e44"><title>E8 по KLT, α=0.5: 2.56 бит/эл., ΔNLL +0.0095</title></circle>
+<circle cx="519.2" cy="377.8" r="4" fill="#2f9e44"><title>E8 по KLT, α=0.3: 3.25 бит/эл., ΔNLL +0.002</title></circle>
+<path d="M268.0,321.4 L467.8,364.4 L614.5,373.9" fill="none" stroke="#9c36b5" stroke-width="2"/>
+<circle cx="268.0" cy="321.4" r="4" fill="#9c36b5"><title>TurboQuant (центр.), 2 бита: 1.88 бит/эл., ΔNLL +0.0525</title></circle>
+<circle cx="467.8" cy="364.4" r="4" fill="#9c36b5"><title>TurboQuant (центр.), 3 бита: 2.97 бит/эл., ΔNLL +0.014</title></circle>
+<circle cx="614.5" cy="373.9" r="4" fill="#9c36b5"><title>TurboQuant (центр.), 4 бита: 3.77 бит/эл., ΔNLL +0.0055</title></circle>
+<path d="M88.3,129.9 L176.3,282.3 L262.5,348.2" fill="none" stroke="#c92a2a" stroke-width="2"/>
+<circle cx="88.3" cy="129.9" r="4" fill="#c92a2a"><title>RVQ, 16 стадий: 0.9 бит/эл., ΔNLL +0.224</title></circle>
+<circle cx="176.3" cy="282.3" r="4" fill="#c92a2a"><title>RVQ, 24 стадии: 1.38 бит/эл., ΔNLL +0.0875</title></circle>
+<circle cx="262.5" cy="348.2" r="4" fill="#c92a2a"><title>RVQ, 32 стадии: 1.85 бит/эл., ΔNLL +0.0285</title></circle>
+<path d="M233.2,291.2 L618.2,378.9" fill="none" stroke="#5c7cfa" stroke-width="2"/>
+<circle cx="233.2" cy="291.2" r="4" fill="#5c7cfa"><title>KIVI, 2 бита: 1.69 бит/эл., ΔNLL +0.0795</title></circle>
+<circle cx="618.2" cy="378.9" r="4" fill="#5c7cfa"><title>KIVI, 4 бита: 3.79 бит/эл., ΔNLL +0.001</title></circle>
+</svg>
