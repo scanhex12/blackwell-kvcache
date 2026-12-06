@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="Две дорожки, KVTC и двухуровневый кэш, по четырём этапам: запись, хост, возобновление, декод. У двухуровневого кэша база грузится сразу, а страницы уточнения подтягиваются через DE на каждом блоке декода.">
+<style>text{font:13px sans-serif;fill:#191919}.s{font-size:12px;fill:#5d6474}.h{font:700 15px sans-serif}.lane{font:700 17px sans-serif}.bx{fill:#f2f4f9;stroke:#c9cfdc}.de{fill:#e0115f}.dt{fill:#fff;font-weight:500}.ar{stroke:#191919;stroke-width:1.5;fill:none}</style><rect width="1200" height="700" fill="white"/><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#191919"/></marker></defs>
+<g class="h"><text x="20" y="28">1. Запись в оффлоад, один раз</text><text x="338" y="28">2. Память хоста</text><text x="590" y="28">3. Возобновление сессии</text><text x="905" y="28">4. Каждые 8 токенов декода</text></g>
+<g stroke="#c9cfdc" stroke-dasharray="3 5"><line x1="322" y1="40" x2="322" y2="690"/><line x1="574" y1="40" x2="574" y2="690"/><line x1="890" y1="40" x2="890" y2="690"/></g>
+<line x1="10" y1="268" x2="1190" y2="268" stroke="#c9cfdc"/>
+<!-- KVTC lane -->
+<text class="lane" x="20" y="66" style="fill:#257de0">KVTC 0.75</text>
+<rect class="bx" x="20" y="80" width="280" height="40" rx="6"/><text x="32" y="99">PCA общим базисом</text><text class="s" x="32" y="114">14336 → ≈3264 координат</text>
+<rect class="bx" x="20" y="132" width="280" height="40" rx="6"/><text x="32" y="151">DP-квантование</text><text class="s" x="32" y="166">таблицы с калибровки, другой домен</text>
+<rect class="bx" x="20" y="184" width="280" height="40" rx="6"/><text x="32" y="203">Deflate одним потоком</text><text class="s" x="32" y="218">на CPU, ≈0.1 с</text>
+<path class="ar" d="M160 120v12M160 172v12" marker-end="url(#a)"/>
+<path class="ar" d="M300 204h46" marker-end="url(#a)"/>
+<rect class="bx" x="348" y="170" width="210" height="64" rx="6"/><text x="360" y="192">весь кэш</text><text x="360" y="210" class="h">19.0 МБ</text><text class="s" x="360" y="226">0.657 бит/эл.</text>
+<path class="ar" d="M558 202h40" marker-end="url(#a)"/><text class="s" x="560" y="176">PCIe 0.35 мс</text>
+<rect class="de" x="600" y="182" width="120" height="40" rx="6"/><text class="dt" x="612" y="201">DE inflate</text><text class="dt" x="612" y="216" style="font-size:12px">19 МБ · 0.45 мс</text>
+<path class="ar" d="M720 202h14" marker-end="url(#a)"/>
+<rect class="bx" x="736" y="182" width="140" height="40" rx="6"/><text x="748" y="201">SM: GEMM</text><text class="s" x="748" y="216">3264 коорд. · 1.5 мс</text>
+<text x="600" y="250" class="h">≈2 мс</text><text class="s" x="660" y="250">до готового fp16 KV</text>
+<rect class="bx" x="905" y="80" width="280" height="56" rx="6"/><text x="917" y="102">attention по восстановленному KV</text><text class="s" x="917" y="120">подкачки нет, лишней работы нет</text>
+<text x="905" y="170" class="h">ΔNLL all +0.058</text><text x="905" y="192" class="h">top-10 0.249</text>
+<path class="ar" d="M876 194h14q8 0 8-8V116q0-8 7-8" marker-end="url(#a)"/>
+<!-- two-tier lane -->
+<text class="lane" x="20" y="300" style="fill:#00a383">Двухуровневый: база 0.25, ε 1.0, 20% страниц</text>
+<rect class="bx" x="20" y="316" width="280" height="54" rx="6"/><text x="32" y="335">PCA: 2048 общих + 64 своих</text><text class="s" x="32" y="351">randomized SVD остатка, ≈15 мс</text><text class="s" x="32" y="365">+ среднее последовательности</text>
+<rect class="bx" x="20" y="382" width="280" height="40" rx="6"/><text x="32" y="401">DP по этой последовательности</text><text class="s" x="32" y="416">бюджет 0.25 → база</text>
+<rect class="bx" x="20" y="434" width="280" height="54" rx="6"/><text x="32" y="453">остаток x − x̂, шаг 2εσ</text><text class="s" x="32" y="469">|ошибка| ≤ σ канала; храним 20% страниц</text><text class="s" x="32" y="483">с наибольшей массой внимания</text>
+<rect class="bx" x="20" y="500" width="280" height="40" rx="6"/><text x="32" y="519">Deflate по страницам</text><text class="s" x="32" y="534">слой × kv-голова × 16 токенов</text>
+<path class="ar" d="M160 370v12M160 422v12M160 488v12" marker-end="url(#a)"/>
+<path class="ar" d="M300 402h46" marker-end="url(#a)"/><path class="ar" d="M300 520h46" marker-end="url(#a)"/>
+<rect class="bx" x="348" y="370" width="210" height="64" rx="6" style="stroke:#00a383;stroke-width:2"/><text x="360" y="392">база</text><text x="360" y="410" class="h">8.4 МБ</text><text class="s" x="360" y="426">0.29 бит/эл.</text>
+<rect class="bx" x="348" y="488" width="210" height="80" rx="6"/><text x="360" y="510">уточнения</text><text x="360" y="528" class="h">10.7 МБ</text><text class="s" x="360" y="544">0.37 бит/эл.</text><text class="s" x="360" y="559">11.3 тыс. чанков по ≈950 Б</text>
+<path class="ar" d="M558 402h40" marker-end="url(#a)"/><text class="s" x="560" y="376">PCIe 0.15 мс</text>
+<rect class="de" x="600" y="382" width="120" height="40" rx="6"/><text class="dt" x="612" y="401">DE inflate</text><text class="dt" x="612" y="416" style="font-size:12px">8.4 МБ · 0.2 мс</text>
+<path class="ar" d="M720 402h14" marker-end="url(#a)"/>
+<rect class="bx" x="736" y="382" width="140" height="40" rx="6"/><text x="748" y="401">SM: GEMM</text><text class="s" x="748" y="416">≈1150 коорд. · 0.8 мс</text>
+<text x="600" y="450" class="h">≈1 мс</text><text class="s" x="660" y="450">до базы в fp16; уточнения не грузим</text>
+<rect class="bx" x="905" y="316" width="280" height="54" rx="6"/><text x="917" y="336">запросы блока × базовые ключи</text><text class="s" x="917" y="352">top-5% страниц на kv-голову, каждый слой;</text><text class="s" x="917" y="365">сливается с attention, ≈0.03 мс</text>
+<path class="ar" d="M876 402h14q8 0 8-8V351q0-8 7-8" marker-end="url(#a)"/>
+<path class="ar" d="M1045 370v58" marker-end="url(#a)"/><text class="s" x="1052" y="396">номера страниц</text><text class="s" x="1052" y="410">(попадание 74%)</text>
+<path class="ar" d="M558 520h310q12 0 12-12v-35q0-12 12-12h11" marker-end="url(#a)"/>
+<text class="s" x="600" y="496">PCIe, по требованию:</text><text class="s" x="600" y="511">≈626 КБ на блок, ≈22 КБ на слой</text>
+<rect class="de" x="905" y="430" width="280" height="62" rx="6"/><text class="dt" x="917" y="452">DE inflate страниц уточнения</text><text class="dt" x="917" y="470" style="font-size:12px">вне SM; 28 слоёв × (≈5 мкс PCIe + ≈10 мкс DE)</text><text class="dt" x="917" y="485" style="font-size:12px">≈0.4–0.6 мс на блок · +2–3% к шагу</text>
+<path class="ar" d="M1045 492v14" marker-end="url(#a)"/>
+<rect class="bx" x="905" y="508" width="280" height="40" rx="6"/><text x="917" y="527">база + q·2εσ → attention</text><text class="s" x="917" y="542">прибавка к fp16 в HBM, ≈5 мкс</text>
+<text x="905" y="582" class="h">ΔNLL all +0.0061</text><text x="905" y="604" class="h">top-10 0.044</text>
+<text class="s" x="905" y="628">с выбором на шаг вперёд подкачка</text><text class="s" x="905" y="643">прячется за вычислениями: ≈0</text>
+<rect class="de" x="20" y="662" width="14" height="14" rx="3"/><text class="s" x="42" y="674">Decompression Engine: распаковка Deflate при копировании, без SM</text>
+</svg>
