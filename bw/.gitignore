@@ -1,0 +1,7 @@
+data/
+results/
+venv/
+hf/
+*.tgz
+*.tar
+__pycache__/

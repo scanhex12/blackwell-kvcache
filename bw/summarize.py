@@ -1,0 +1,131 @@
+"""results/*.json -> results/summary.md"""
+import os, sys, json
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, 'results')
+
+
+def load(name, base=RES):
+    p = os.path.join(base, f'{name}.json')
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+def f(x, nd=3):
+    if isinstance(x, bool) or x is None:
+        return str(x)
+    if isinstance(x, float):
+        return f'{x:.{nd}f}'
+    return str(x)
+
+
+def table(head, rows):
+    out = ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]
+    out += ['| ' + ' | '.join(f(c) for c in r) + ' |' for r in rows]
+    return '\n'.join(out) + '\n'
+
+
+def main():
+    pf, bn, e2 = load('preflight'), load('bench'), load('e2e')
+    ref = load('local_ref', os.path.join(HERE, 'data'))
+    L = ['# Blackwell run\n']
+    errors = []
+    for nm, d in (('preflight', pf), ('bench', bn), ('e2e', e2)):
+        for k, v in d.items():
+            if isinstance(v, dict) and 'error' in v:
+                errors.append((nm, k, v['error']))
+
+    info = pf.get('info', {})
+    L.append('## Device {#device}\n')
+    for k in ('name', 'cc', 'sms', 'mem_gb', 'driver', 'torch', 'de_algos', 'de_max_len', 'host_numa_id',
+              'capable_torch_alloc', 'capable_cuMemAlloc', 'capable_host_numa_hw1', 'capable_host_numa_hw0',
+              'libcuda_has_cuMemBatchDecompressAsync', 'cc_compiler'):
+        if k in info:
+            L.append(f'- {k}: {info[k]}')
+    L.append('')
+    L.append('## Checks {#checks}\n')
+    rows = []
+    for k, v in pf.items():
+        if isinstance(v, dict) and ('ok' in v or 'error' in v):
+            rows.append([k, v.get('ok', False), v.get('bad', ''), v.get('act_bytes_bad', ''), v.get('error', '')[:120]])
+    L.append(table(['check', 'ok', 'bad chunks', 'bad sizes', 'error'], rows))
+    for k in ('de_ok', 'de_dev_ok', 'de_deflate_format', 'kernel_ok'):
+        L.append(f'- {k}: {pf.get(k)}')
+    L.append('')
+
+    L.append('## Page batches: latency of one batch of P random page chunks {#pages}\n')
+    for key in sorted({k.split('/')[0] for k in bn if k.startswith('pages:')}):
+        st = bn.get(f'{key}/store', {})
+        L.append(f'### {key} {{#{key.replace(":", "-").replace("_", "-")}}}\n')
+        if st:
+            L.append(f"{st.get('chunks')} chunks, raw {f(st.get('raw_mb'), 1)} MB, compressed {f(st.get('comp_mb'), 1)} MB\n")
+        Ps = ['1', '8', '32', '100', '175', '400', '1000', '2800', '10000', str(st.get('chunks', ''))]
+        rows = []
+        for k, v in bn.items():
+            if k.startswith(key + '/') and k != f'{key}/store' and isinstance(v, dict) and 'error' not in v:
+                rows.append([k.split('/')[1], v.get('correct')] + [v[P]['ms'] if P in v else '' for P in Ps] +
+                            [v[Ps[-1]]['comp_gbs'] if Ps[-1] in v else ''])
+        L.append(table(['engine', 'correct'] + [f'P={P} ms' for P in Ps] + ['all: GB/s compressed'], rows))
+
+    L.append('## One decode step, lag1 pattern: 28 calls of P pages {#token}\n')
+    rows = []
+    for k, v in bn.items():
+        if k.startswith('token:') and isinstance(v, dict) and 'error' not in v:
+            for P, r in v.items():
+                rows.append([k.split('/')[1], P, r['pages'], r['comp_kb'], r['ms'], r['submit_ms']])
+    L.append(table(['engine', 'P per layer', 'pages', 'compressed KB', 'ms (until done)', 'host submit ms'], rows))
+
+    L.append('## Resume: packed base codes of one sequence in 64 KiB chunks {#resume}\n')
+    rows = []
+    for k, v in bn.items():
+        if k.startswith('resume:') and not k.endswith('/store') and isinstance(v, dict) and 'error' not in v and 'ms' in v:
+            st = bn.get(k.split('/')[0] + '/store', {})
+            rows.append([k, st.get('comp_mb', ''), v['ms'], v.get('comp_gbs', ''), v.get('raw_gbs', '')])
+    L.append(table(['codec/engine', 'compressed MB', 'ms', 'GB/s compressed', 'GB/s raw'], rows))
+    if 'resume/gemm_reconstruct' in bn and 'ms_k_and_v' in bn['resume/gemm_reconstruct']:
+        L.append(f"- reconstruction GEMM (K and V): {f(bn['resume/gemm_reconstruct']['ms_k_and_v'])} ms\n")
+    cp = bn.get('copy/h2d_pinned', {})
+    if cp:
+        L.append('- host to device copy from pinned memory: ' + ', '.join(f"{k} MB {f(v['ms'])} ms ({f(v['gbs'], 1)} GB/s)" for k, v in cp.items()) + '\n')
+
+    L.append('## Contention: decode-like step with d MB of chunks decompressed per step on a side stream {#contention}\n')
+    stp = bn.get('contention/step', {})
+    if stp:
+        L.append(f"step alone: {f(stp.get('ms'))} ms (batch {stp.get('batch')}, context {stp.get('ctx')})\n")
+    rows = []
+    for k, v in bn.items():
+        if k.startswith('contention/') and k != 'contention/step' and isinstance(v, dict) and 'error' not in v:
+            for d, r in v.items():
+                rows.append([k.split('/')[1], d, r['comp_mb'], r['dec_ms'], r['both_ms'], r['slowdown']])
+    L.append(table(['engine', 'd MB', 'compressed MB', 'decompress alone ms', 'together ms', 'step slowdown'], rows))
+
+    L.append('## End-to-end decode, Qwen2.5-7B-Instruct, 8K prefix, 511 teacher-forced tokens {#e2e}\n')
+    rows = []
+    samples = sorted({k.split('/')[0] for k in e2 if '/' in k and not k.startswith('config')})
+    for s in samples:
+        base = e2.get(f'{s}/base', {}).get('step_ms_median')
+        for k, v in e2.items():
+            if not k.startswith(s + '/') or k.endswith('/store') or not isinstance(v, dict) or 'error' in v:
+                continue
+            run = k.split('/', 1)[1]
+            # the local reference has the same mode and S with an SM engine; quality does not depend on the engine
+            pr = run.split(':')
+            r_ = ref.get(k) or next((rv for rk, rv in ref.items() if rk.startswith(s + '/') and isinstance(rv, dict)
+                                      and rk.split('/', 1)[1].split(':')[0] == pr[0]
+                                      and (len(pr) < 3 or rk.split(':')[-1] == pr[-1])), {})
+            rows.append([s, run, v.get('dnll', ''), r_.get('dnll', ''), v.get('step_ms_median'),
+                         (v['step_ms_median'] - base) if base and 'step_ms_median' in v else '',
+                         v.get('hit', ''), v.get('fetched_pages_per_token', ''), v.get('fetched_comp_kb_per_token', '')])
+    L.append(table(['sample', 'run', 'dNLL', 'dNLL local reference', 'step ms (median)', 'vs base ms', 'hit',
+                    'pages fetched / token', 'compressed KB / token'], rows))
+
+    L.append('## Errors {#errors}\n')
+    if errors:
+        L.append(table(['script', 'key', 'error'], [[a, b, c[:200]] for a, b, c in errors]))
+    else:
+        L.append('none\n')
+    open(os.path.join(RES, 'summary.md'), 'w').write('\n'.join(L))
+    print('\n'.join(L))
+
+
+if __name__ == '__main__':
+    main()
