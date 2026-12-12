@@ -5,11 +5,11 @@
 ## Запуск {#run}
 
 ```bash
-# на машине с Blackwell: каталог bw/ вместе с data/
-bash run_all.sh
-# или, если data/ лежит архивом по ссылке:
-DATA_URL=https://.../bw-data.tar bash run_all.sh
+git clone https://github.com/scanhex12/blackwell-kvcache
+bash blackwell-kvcache/bw/run_all.sh
 ```
+
+Данные (`bw-data.tar`, 1.15 ГБ) скрипт скачивает сам из релиза [`data-v1`](https://github.com/scanhex12/blackwell-kvcache/releases/tag/data-v1) и проверяет SHA-256 архива и `data/SHA256SUMS`. Если `data/` или `bw-data.tar` уже лежат рядом с `run_all.sh`, скачивания не будет. Другая копия архива: `DATA_URL=<ссылка> DATA_SHA256=<сумма> bash run_all.sh`.
 
 Что нужно на машине:
 

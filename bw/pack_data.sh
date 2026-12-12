@@ -3,6 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 (cd data && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
-tar cf bw-data.tar data
+tar cf bw-data.tar --owner=0 --group=0 --numeric-owner data
 ls -la bw-data.tar
 sha256sum bw-data.tar

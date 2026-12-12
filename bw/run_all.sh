@@ -2,7 +2,8 @@
 # The whole Blackwell run in one go: Python environment, model download, checks, benchmarks, end-to-end decode,
 # summary. Every step runs in its own process with a timeout, and a failed step does not stop the others.
 # Results: results/summary.md (read this first), results/*.json, results/log_*.log, results/status.txt.
-#   bash run_all.sh                 (data/ next to this script, or DATA_URL=<url of bw-data.tar> bash run_all.sh)
+#   bash run_all.sh                 (downloads data/ from the data-v1 release unless data/ or bw-data.tar is here;
+#                                    DATA_URL=<url of bw-data.tar> [DATA_SHA256=<sum>] bash run_all.sh for another copy)
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 ROOT=$PWD
@@ -17,14 +18,24 @@ note() { echo "[$(date -Is)] $*" | tee -a "$RES/status.txt"; }
 note "start in $ROOT"
 
 # ---------------------------------------------------------------- data
+DATA_URL_DEFAULT=https://github.com/scanhex12/blackwell-kvcache/releases/download/data-v1/bw-data.tar
+DATA_SHA256_DEFAULT=11618562846a3ca1d30e7c300ab4a6845b9a59e9aac6ca30fe1286fb08ead3fe
+if [ -z "${DATA_URL:-}" ]; then
+    DATA_URL=$DATA_URL_DEFAULT
+    DATA_SHA256=${DATA_SHA256:-$DATA_SHA256_DEFAULT}
+fi
 if [ ! -f data/SHA256SUMS ]; then
-    if [ -n "${DATA_URL:-}" ]; then
-        note "downloading data from DATA_URL"
-        curl -fL --retry 5 "$DATA_URL" -o bw-data.tar || { note "FATAL: data download failed"; exit 1; }
-        tar xf bw-data.tar && rm -f bw-data.tar
-    else
-        note "FATAL: no data/ directory; copy it next to run_all.sh or set DATA_URL"; exit 1
+    if [ ! -f bw-data.tar ]; then
+        note "downloading data from $DATA_URL"
+        curl -fL --retry 5 --retry-delay 5 -C - "$DATA_URL" -o bw-data.tar.part || { note "FATAL: data download failed"; exit 1; }
+        mv bw-data.tar.part bw-data.tar
     fi
+    if [ -n "${DATA_SHA256:-}" ]; then
+        echo "$DATA_SHA256  bw-data.tar" | sha256sum --quiet -c - \
+            || { note "FATAL: bw-data.tar checksum does not match; delete it and rerun"; exit 1; }
+    fi
+    tar xf bw-data.tar || { note "FATAL: could not unpack bw-data.tar"; exit 1; }
+    rm -f bw-data.tar
 fi
 (cd data && sha256sum --quiet -c SHA256SUMS) || { note "FATAL: data checksums do not match"; exit 1; }
 note "data ok"
