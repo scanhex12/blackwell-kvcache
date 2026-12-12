@@ -6,6 +6,9 @@
 #   that say where every channel lives inside a page (for the GPU unpack kernel), the page ranks (attention mass of
 #   the last 128 prefill queries on the base keys), the packed base codes (for the resume benchmark), and refined
 #   values of a few random pages (to check DE + unpack on the Blackwell machine).
+#   Texts and bases come from public sources only: wiki0 = WikiText-103 validation (base on the generic C++ basis,
+#   kvtc_basis_cxx.pt from the PyTorch headers, cxx_calib.py), code0 = the libstdc++ headers bits/*.h (base on the
+#   generic wiki basis from WikiText-103 train).
 #   cd tmp/kvde; HF_HOME=$PWD/hf HF_HUB_OFFLINE=1 venv/bin/python bw/prepare.py
 import os, sys, json, math
 import numpy as np
@@ -77,6 +80,19 @@ def ref_unpack(raw, kc, bo, Bt, mt, page, D):
     return out
 
 
+def texts(tok):
+    import glob, pyarrow.parquet as pq
+    f = glob.glob('hf/hub/datasets--Salesforce--wikitext/snapshots/*/wikitext-103-raw-v1/validation-00000-of-00001.parquet')[0]
+    ids = tok(''.join(pq.read_table(f).column('text').to_pylist()), return_tensors='pt').input_ids[0]
+    out = [('wiki', 0, ids[:T + C])]
+    files = sorted(glob.glob('/usr/include/c++/*/bits/*.h'))
+    ids = tok(''.join(open(x, errors='replace').read() for x in files), return_tensors='pt').input_ids[0]
+    s0 = 20000                                                           # past the first license headers
+    assert ids.numel() >= s0 + T + C, ids.numel()
+    out.append(('code', 0, ids[s0:s0 + T + C]))
+    return out
+
+
 def main():
     exp.POOL = ProcessPoolExecutor(30)
     exp28.T, exp28.C = T, C
@@ -97,12 +113,12 @@ def main():
         return qo, ko
     mq.apply_rotary_pos_emb = patched
     rng = np.random.default_rng(0)
-    for dom, si, ids in exp28.texts(tok):
+    for dom, si, ids in texts(tok):
         if (dom, si) not in SAMPLES:
             continue
         d = os.path.join(OUT, f'{dom}{si}')
         os.makedirs(d, exist_ok=True)
-        cal = 'code' if dom == 'wiki' else 'wiki'
+        cal = 'cxx' if dom == 'wiki' else 'wiki'
         bz = torch.load(f'kvtc_basis_{cal}.pt')
         G = {}
         for nm in ('k', 'v'):

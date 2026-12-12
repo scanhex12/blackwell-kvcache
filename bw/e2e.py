@@ -22,6 +22,14 @@ Engines (how a batch of page chunks is decompressed into the GPU staging buffer)
   nvcomp_sm_host    nvCOMP CUDA kernels on the SMs reading the chunks from host memory (zero copy)
   nvcomp_sm_dev     nvCOMP CUDA kernels on the SMs, chunks resident in GPU memory
 
+Run spec: mode[:engine[:S[:F]]]; S the fraction of the pages stored in host memory (top S by the prefill rank),
+F the fraction of the pages each kv head selects per layer and step (default 0.05).
+Bits per element (over the K and V elements of the middle tokens; sinks and window are exact fp16 in every run):
+  bpe_gpu      the base resident on the GPU (packed and Deflate-compressed codes of A64, as measured by prepare.py)
+  bpe_host     the stored refinement pages, compressed, in host memory
+  bpe_total    bpe_gpu + bpe_host
+  bpe_gpu_end  the base plus the unpacked refinement codes of the pages applied by the end of the run (what a GPU
+               holding codes, not fp16, would keep resident)
   python e2e.py [--samples wiki0,code0] [--runs exact,base,sel,tok:de_host_hw:0.2,...] [--out e2e]
 """
 import os, sys, json, math, time, argparse
@@ -34,6 +42,8 @@ sys.path.insert(0, HERE)
 import common as C
 
 F_DYN = 0.05
+S_CURVE = (0.05, 0.1, 0.2, 0.35, 0.5, 1.0)
+F_CURVE = (0.02, 0.05, 0.1)
 WARM = 16                                                               # steps excluded from the timing statistics
 ST = {}
 
@@ -45,18 +55,21 @@ def default_runs(pj):
     for mode in ('tok', 'lag1'):
         r += [f'{mode}:{e}:0.2' for e in eng]
     best = eng[0] if eng else 'nvcomp_sm_host'
-    r += [f'tok:{best}:0.1', f'lag1:{best}:0.1']
+    # the curve of the best engine: the stored fraction S, then the fetched fraction F at S = 0.2
+    for mode in ('lag1', 'tok'):
+        r += [f'{mode}:{best}:{S}' for S in S_CURVE if f'{mode}:{best}:{S}' not in r]
+    r += [f'lag1:{best}:0.2:{f}' for f in F_CURVE if f != F_DYN]
     return r
 
 
 class Run:
-    def __init__(self, mode, engine_name, S, smp, ctx):
+    def __init__(self, mode, engine_name, S, smp, ctx, Fd=F_DYN):
         self.mode, self.S = mode, S
         m = smp['meta']
         self.L, self.H, self.npg, self.PAGE, self.n, self.SINK = m['L'], m['H'], m['npg'], m['PAGE'], m['n'], m['SINK']
         self.mid = slice(self.SINK, self.SINK + self.n)
-        self.kf = max(1, int(F_DYN * self.npg))
-        self.MAXP = self.H * self.kf
+        self.kf = max(1, int(Fd * self.npg))
+        self.MAXP = ctx.get('MAXP', self.H * self.kf)
         self.ctx = ctx
         self.stats = dict(sel_pages=0, hit_pages=0, fetched_pages=0, fetched_comp_bytes=0, fetched_raw_bytes=0)
         self.q = None
@@ -178,6 +191,7 @@ def main():
     if a.list:
         print(' '.join(default_runs(pj))); return
     runs = a.runs.split(',') if a.runs else default_runs(pj)
+    FMAX = max([F_DYN] + [float(r.split(':')[3]) for r in runs if len(r.split(':')) > 3])
     res = C.Results(a.out)
     res.put('config/' + '+'.join(runs), dict(deflate_format=fmt, de_ok=pj.get('de_ok'), device=C.device_info()))
     from transformers import AutoModelForCausalLM, DynamicCache
@@ -222,7 +236,7 @@ def main():
                                            comp_mb=float(ctx['store'].sizes.sum() / 1e6), compress_s=time.time() - t0))
             del ch
             L, H, npg = m['L'], m['H'], m['npg']
-            MAXP = H * max(1, int(F_DYN * npg))
+            MAXP = H * max(1, int(FMAX * npg)); ctx['MAXP'] = MAXP
             ctx['stage'] = C.dev_alloc(L * MAXP * ctx['SLOT']); ctx['stage_t'] = ctx['stage'].tensor()
             ctx['act'] = C.dev_alloc(4 * L * MAXP)
             cache_eng = {}
@@ -243,6 +257,7 @@ def main():
         for spec in runs:
             parts = spec.split(':')
             mode = parts[0]; ename = parts[1] if len(parts) > 1 else ''; S = float(parts[2]) if len(parts) > 2 else 0.2
+            Fd = float(parts[3]) if len(parts) > 3 else F_DYN
 
             def one():
                 nonlocal nll_exact
@@ -256,7 +271,7 @@ def main():
                         else:
                             c.update(kb[l][None], vb[l][None], l)
                 torch.cuda.synchronize()
-                r = Run(mode, ename, S, smp, ctx)
+                r = Run(mode, ename, S, smp, ctx, Fd)
                 ST['run'] = r
                 nll, times = [], []
                 try:
@@ -276,13 +291,26 @@ def main():
                     ST['run'] = None
                 nl = torch.stack(nll).float()
                 tm = np.array(times[WARM:]) * 1e3
-                out = dict(mode=mode, engine=ename, S=S, steps=nsteps, nll=float(nl.mean()),
+                out = dict(mode=mode, engine=ename, steps=nsteps, nll=float(nl.mean()),
                            step_ms_median=float(np.median(tm)), step_ms_mean=float(tm.mean()), step_ms_p90=float(np.percentile(tm, 90)))
                 if mode == 'exact':
                     nll_exact = nl
                     np.save(ex_path, nl.cpu().numpy())
                 if nll_exact is not None:
                     out['dnll'] = float((nl - nll_exact).mean())
+                if mode not in ('exact', 'base'):
+                    out.update(S=S, F=Fd)
+                E = 2 * m['L'] * m['H'] * m['n'] * m['D']
+                if mode == 'exact':
+                    out.update(bpe_gpu=16.0, bpe_host=0.0, bpe_total=16.0, bpe_gpu_end=16.0)
+                else:
+                    out.update(bpe_gpu=m['base_bpe'], bpe_host=0.0, bpe_total=m['base_bpe'], bpe_gpu_end=m['base_bpe'])
+                    if mode in ('tok', 'lag1'):
+                        gid = lambda mask: np.nonzero(mask.reshape(-1))[0]                 # (l*H + h)*npg + g
+                        out['bpe_host'] = 8 * float(ctx['store'].sizes[gid(r.stored)].sum()) / E
+                        out['bpe_total'] = m['base_bpe'] + out['bpe_host']
+                        out['bpe_gpu_end'] = m['base_bpe'] + 8 * float(ctx['store'].raw[gid(r.applied)].sum()) / E
+                        out['applied_frac'] = float(r.applied.mean())
                 st = r.stats
                 if st['sel_pages']:
                     out['hit'] = st['hit_pages'] / st['sel_pages']

@@ -24,6 +24,24 @@ def table(head, rows):
     return '\n'.join(out) + '\n'
 
 
+def parse(run):
+    """mode[:engine[:S[:F]]] -> (mode, S, F)"""
+    p = run.split(':')
+    return p[0], (float(p[2]) if len(p) > 2 else None), (float(p[3]) if len(p) > 3 else 0.05)
+
+
+def ref_of(ref, s, run):
+    """The local reference of a run: the same key, else the same mode, S and F with another engine (the quality does
+    not depend on the engine)."""
+    if f'{s}/{run}' in ref:
+        return ref[f'{s}/{run}']
+    m, S, F = parse(run)
+    for k, v in ref.items():
+        if k.startswith(s + '/') and isinstance(v, dict) and parse(k.split('/', 1)[1]) == (m, S, F):
+            return v
+    return {}
+
+
 def main():
     pf, bn, e2 = load('preflight'), load('bench'), load('e2e')
     ref = load('local_ref', os.path.join(HERE, 'data'))
@@ -99,6 +117,10 @@ def main():
     L.append(table(['engine', 'd MB', 'compressed MB', 'decompress alone ms', 'together ms', 'step slowdown'], rows))
 
     L.append('## End-to-end decode, Qwen2.5-7B-Instruct, 8K prefix, 511 teacher-forced tokens {#e2e}\n')
+    L.append('Bits per element over the K and V elements of the middle tokens: `gpu` the base resident on the GPU, '
+             '`host` the stored refinement pages (compressed), `total` both, `gpu end` the base plus the unpacked codes '
+             'of the pages applied by the end of the run. S: stored fraction of the pages, F: fetched fraction per '
+             'kv head, layer and step.\n')
     rows = []
     samples = sorted({k.split('/')[0] for k in e2 if '/' in k and not k.startswith('config')})
     for s in samples:
@@ -107,16 +129,42 @@ def main():
             if not k.startswith(s + '/') or k.endswith('/store') or not isinstance(v, dict) or 'error' in v:
                 continue
             run = k.split('/', 1)[1]
-            # the local reference has the same mode and S with an SM engine; quality does not depend on the engine
-            pr = run.split(':')
-            r_ = ref.get(k) or next((rv for rk, rv in ref.items() if rk.startswith(s + '/') and isinstance(rv, dict)
-                                      and rk.split('/', 1)[1].split(':')[0] == pr[0]
-                                      and (len(pr) < 3 or rk.split(':')[-1] == pr[-1])), {})
-            rows.append([s, run, v.get('dnll', ''), r_.get('dnll', ''), v.get('step_ms_median'),
-                         (v['step_ms_median'] - base) if base and 'step_ms_median' in v else '',
+            rows.append([s, run, v.get('S', ''), v.get('F', ''), v.get('dnll', ''), ref_of(ref, s, run).get('dnll', ''),
+                         v.get('step_ms_median'), (v['step_ms_median'] - base) if base and 'step_ms_median' in v else '',
+                         v.get('bpe_gpu', ''), v.get('bpe_host', ''), v.get('bpe_total', ''), v.get('bpe_gpu_end', ''),
                          v.get('hit', ''), v.get('fetched_pages_per_token', ''), v.get('fetched_comp_kb_per_token', '')])
-    L.append(table(['sample', 'run', 'dNLL', 'dNLL local reference', 'step ms (median)', 'vs base ms', 'hit',
-                    'pages fetched / token', 'compressed KB / token'], rows))
+    L.append(table(['sample', 'run', 'S', 'F', 'dNLL', 'dNLL local reference', 'step ms (median)', 'vs base ms',
+                    'bpe gpu', 'bpe host', 'bpe total', 'bpe gpu end', 'hit', 'pages fetched / token',
+                    'compressed KB / token'], rows))
+
+    L.append('## Curve: bits per element, dNLL and step time {#curve}\n')
+    L.append('Per sample, sorted by the total bits per element. `base_only:<budget>` is the base alone at a larger '
+             'budget, measured on the preparing machine (`dNLL` from the local reference; its decode step is the one '
+             'of `base`). The two-tier points are this run, every engine.\n')
+    csv = ['sample,kind,run,S,F,bpe_gpu,bpe_host,bpe_total,bpe_gpu_end,dnll,step_ms_median,source']
+    for s in samples:
+        base = e2.get(f'{s}/base', {}).get('step_ms_median')
+        pts = []
+        for k, v in e2.items():
+            if k.startswith(s + '/') and isinstance(v, dict) and 'bpe_total' in v and 'error' not in v:
+                run = k.split('/', 1)[1]
+                if run.split(':')[0] in ('exact', 'base', 'tok', 'lag1'):
+                    kind = run.split(':')[0] if ':' in run else run
+                    pts.append((v['bpe_total'], kind, run, v, 'this run'))
+        for k, v in ref.items():
+            if k.startswith(s + '/base_only:') and isinstance(v, dict):
+                pts.append((v['bpe_total'], 'base_only', k.split('/', 1)[1], dict(v, step_ms_median=base), 'local'))
+        pts.sort(key=lambda x: (x[0], x[2]))
+        rows = []
+        for bt, kind, run, v, src in pts:
+            rows.append([run, src, v.get('bpe_gpu', ''), v.get('bpe_host', ''), bt, v.get('bpe_gpu_end', ''), v.get('dnll', ''),
+                         v.get('step_ms_median', ''), (v['step_ms_median'] - base) if base and v.get('step_ms_median') else ''])
+            csv.append(','.join(str(x) for x in [s, kind, run, v.get('S', ''), v.get('F', ''), v.get('bpe_gpu', ''),
+                                                 v.get('bpe_host', ''), bt, v.get('bpe_gpu_end', ''), v.get('dnll', ''),
+                                                 v.get('step_ms_median', ''), src]))
+        L.append(f'### {s} {{#curve-{s}}}\n')
+        L.append(table(['run', 'source', 'bpe gpu', 'bpe host', 'bpe total', 'bpe gpu end', 'dNLL', 'step ms', 'vs base ms'], rows))
+    open(os.path.join(RES, 'curve.csv'), 'w').write('\n'.join(csv) + '\n')
 
     L.append('## Errors {#errors}\n')
     if errors:

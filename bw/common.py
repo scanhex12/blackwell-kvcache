@@ -16,7 +16,7 @@ from cuda.bindings import driver as cu
 
 DEV = 'cuda'
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, 'data')
+DATA = os.environ.get('BW_DATA') or os.path.join(HERE, 'data')
 RES = os.path.join(HERE, 'results')
 ALIGN = 16
 ALGO = {'deflate': 1, 'snappy': 2, 'lz4': 4}                           # CUmemDecompressAlgorithm bits
