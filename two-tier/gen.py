@@ -33,6 +33,7 @@ from two_tier import PAGE, page_bytes
 C_EVERY, W_MIN = 16, 112
 RESIDENT_MAX = 6144     # tokens of a request up to which the KVTC bases stay on the GPU
 F_SEL = 0.05
+PREFILL_CHUNK = 4096
 STATE = {}
 
 
@@ -282,10 +283,20 @@ class Engine:
         cache = SelCache(config=self.model.config)
         cache.eng = self
         kind = self.m['kind']
-        STATE['capture'] = [] if kind == 'tt' else None
+        # the prefill goes in chunks of PREFILL_CHUNK tokens (the activations of a 16K prompt do not fit otherwise);
+        # the last chunk has at least 128 tokens, and only its queries are captured
+        cuts = list(range(0, P, PREFILL_CHUNK)) + [P]
+        if len(cuts) > 2 and P - cuts[-2] < 128:
+            del cuts[-2]
+        dev_ids = ids[None].to(kvc.DEV)
         with torch.no_grad():
-            h = self.model.model(input_ids=ids[None].to(kvc.DEV), cache=cache, use_cache=True).last_hidden_state[0, -1]
-        Q = torch.stack(STATE['capture']) if kind == 'tt' else None
+            for j in range(len(cuts) - 1):
+                last = j + 2 == len(cuts)
+                STATE['capture'] = [] if kind == 'tt' and last else None
+                a_, b_ = cuts[j], cuts[j + 1]
+                h = self.model.model(input_ids=dev_ids[:, a_:b_], cache=cache, use_cache=True,
+                                     position_ids=torch.arange(a_, b_, device=kvc.DEV)[None]).last_hidden_state[0, -1]
+                Q = torch.stack(STATE['capture']) if kind == 'tt' and last else None
         STATE['capture'] = None
         self.end = kvc.SINK
         self.cur_B = self.cur_G = None

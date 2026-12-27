@@ -48,8 +48,8 @@ gsm8k_cot kvtc:0.25 500
 gsm8k_cot tt:0.5:1.0:0.3 500
 gsm8k_cot tt:0.25:1.0:0.1 500
 gsm8k_cot tt:0.2:1.5:0.05 500
-gsm8k_cot kivi2
-gsm8k_cot xkv
+gsm8k_cot kivi2 500
+gsm8k_cot xkv 500
 qasper vanilla
 qasper kvtc:1.0
 qasper kvtc:0.5
@@ -66,8 +66,10 @@ mmlu_cot kvtc:0.25 9
 mmlu_cot tt:0.5:1.0:0.3 9
 mmlu_cot tt:0.25:1.0:0.1 9
 mmlu_cot tt:0.2:1.5:0.05 9
-mmlu_cot kivi2
-mmlu_cot xkv
+mmlu_cot kivi2 9
+mmlu_cot xkv 9
+litm xkv-fullsvd 50
+ruler_vt xkv-fullsvd 20
 EOF
 }
 
@@ -83,11 +85,15 @@ run_job() {
     *)
         case $b in
         kivi2)
-            baselines/venv-kivi/bin/python baselines/kivi_run.py --model "$MODEL" --task "$a"
-            $PY run_tasks.py --model "$MODEL" --task "$a" --method replay:kivi2 ;;
+            # the generations for all requests of prompts.jsonl, then scored on the requests of the same limit
+            baselines/venv-kivi/bin/python baselines/kivi_run.py --model "$MODEL" --task "$a" &&
+            $PY run_tasks.py --model "$MODEL" --task "$a" --method replay:kivi2 ${c:+--limit $c} ;;
         xkv)
-            baselines/venv-xkv/bin/python baselines/xkv_run.py --model "$MODEL" --task "$a"
-            $PY run_tasks.py --model "$MODEL" --task "$a" --method replay:xkv ;;
+            baselines/venv-xkv/bin/python baselines/xkv_run.py --model "$MODEL" --task "$a" &&
+            $PY run_tasks.py --model "$MODEL" --task "$a" --method replay:xkv ${c:+--limit $c} ;;
+        xkv-fullsvd)
+            # a check of gram_fake_svd: the first c requests with the authors' full SVD (xkv_fullsvd.jsonl)
+            baselines/venv-xkv/bin/python baselines/xkv_run.py --model "$MODEL" --task "$a" --svd full ${c:+--limit $c} ;;
         *)
             $PY run_tasks.py --model "$MODEL" --task "$a" --method "$b" ${c:+--limit $c} ;;
         esac ;;

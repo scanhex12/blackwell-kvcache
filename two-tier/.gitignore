@@ -4,3 +4,4 @@ baselines/KIVI
 baselines/xKV
 baselines/venv-*
 results/tasks/*/*/prompts.jsonl
+baselines/tok-legacy

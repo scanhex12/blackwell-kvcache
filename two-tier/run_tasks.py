@@ -229,7 +229,9 @@ def run_lm_eval(runner, spec, limit, model_name):
         docs = json.load(open(docs_path))
         samples = {spec['name']: docs[:limit] if limit else docs}
         limit = 0
-    out = simple_evaluate(model=Wrapped(), tasks=list(tasks.values()), num_fewshot=spec['fewshot'],
+    # a group (MMLU) goes by its name: the task manager takes Task objects but not the dict of a group
+    task_arg = list(tasks.values()) if spec['name'].startswith('scrolls_') else [spec['name']]
+    out = simple_evaluate(model=Wrapped(), tasks=task_arg, num_fewshot=spec['fewshot'],
                           limit=limit or None, samples=samples, task_manager=tm, log_samples=False, bootstrap_iters=0,
                           metadata=md)
     if spec.get('max_tokens') and not have_docs:
