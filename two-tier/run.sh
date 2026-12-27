@@ -3,6 +3,7 @@
 #   bash run.sh                      # qwen2.5-7b and llama3.1-8b
 #   bash run.sh llama3.1-8b          # one model
 #   LIMIT=1 bash run.sh qwen2.5-7b   # a quick check: the first sequence of each domain
+#   SETUP_ONLY=1 bash run.sh         # only the environment (for run_tasks.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
 MODELS=("${@:-qwen2.5-7b llama3.1-8b}")
@@ -16,6 +17,7 @@ if [ ! -x .venv/bin/python ]; then
 fi
 export HF_HOME="${HF_HOME:-$PWD/hf}" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p logs results
+[ -n "${SETUP_ONLY:-}" ] && exit 0
 
 for m in "${MODELS[@]}"; do
     .venv/bin/python calibrate.py --model "$m" 2>&1 | tee "logs/calibrate_$m.log"

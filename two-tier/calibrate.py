@@ -22,10 +22,11 @@ LENGTH = 8192
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', required=True, choices=sorted(texts.MODELS))
+    ap.add_argument('--cal', nargs='+', default=['wiki', 'cxx'], choices=['wiki', 'cxx'])
     args = ap.parse_args()
     out_dir = os.path.join(HERE, 'bases', args.model)
     os.makedirs(out_dir, exist_ok=True)
-    todo = [cal for cal in ('wiki', 'cxx') if not os.path.exists(os.path.join(out_dir, f'{cal}.pt'))]
+    todo = [cal for cal in args.cal if not os.path.exists(os.path.join(out_dir, f'{cal}.pt'))]
     if not todo:
         print('bases exist', out_dir)
         return

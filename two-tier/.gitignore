@@ -1,2 +1,6 @@
 bases/
 __pycache__/
+baselines/KIVI
+baselines/xKV
+baselines/venv-*
+results/tasks/*/*/prompts.jsonl

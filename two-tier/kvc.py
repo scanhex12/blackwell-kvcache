@@ -65,6 +65,20 @@ def flat(X):            # [L, H, T, D] -> [T, L*H*D]
     return X.permute(2, 0, 1, 3).reshape(X.shape[2], -1)
 
 
+def flat_host(E, mid, c=None, s=None):
+    """flat(E[:, :, mid]) in fp32 in pinned host memory, layer by layer; RoPE removed if c, s are given (keys)."""
+    L, H, _, D = E.shape
+    n = len(range(*mid.indices(E.shape[2])))
+    out = torch.empty(n, L, H * D).pin_memory()
+    for l in range(L):
+        x = E[l].float()
+        if c is not None:
+            x = unrope(x, c, s)
+        out[:, l] = x[:, mid].permute(1, 0, 2).reshape(n, H * D).cpu()
+        del x
+    return out.view(n, L * H * D)
+
+
 def unflat(Y, shape):   # [T, L*H*D] -> [L, H, T, D]
     L, H, T, D = shape
     return Y.reshape(T, L, H, D).permute(1, 2, 0, 3)
@@ -112,7 +126,7 @@ class Basis:
         """Xs [n, p]: samples of which the error table is measured."""
         self.mu, self.Vt = mu, Vt
         self.U = Vt.shape[0] // 16
-        Yc = (Xs - mu) @ Vt.T
+        Yc = torch.cat([(x - mu) @ Vt.T for _, x in _chunks(Xs)])
         n = Yc.shape[0]
         self.err = {}
         for s in SIZES:
@@ -159,9 +173,12 @@ class Basis:
             c = pc
         return groups[::-1]
 
-    def encode(self, X, groups):
-        """Reconstruction [n, p], code streams [(codes [n, 16*s], bits)] and the bytes of the shifts and scales."""
-        Y = (X - self.mu) @ self.Vt.T
+    def encode(self, X, groups, emit=None):
+        """Reconstruction [n, p], code streams [(codes [n, 16*s], bits)] and the bytes of the shifts and scales. With
+        emit, the reconstruction is not kept: emit(i, rows) gets it in chunks of rows starting at row i."""
+        Vt, step = self.Vt, 4096
+        Y = torch.cat([((X[i:i + step].to(DEV, non_blocking=True) - self.mu).to(Vt.dtype) @ Vt.T).float()
+                       for i in range(0, X.shape[0], step)])
         Yh = torch.zeros_like(Y)
         streams = []
         side = 0
@@ -174,7 +191,16 @@ class Basis:
             streams.append((q, b))
             side += Y.shape[0] * 4
         del Y
-        return Yh @ self.Vt + self.mu, streams, side
+        out = None if emit else torch.empty(Yh.shape[0], Vt.shape[1], device=DEV)
+        for i in range(0, Yh.shape[0], step):
+            R = (Yh[i:i + step].to(Vt.dtype) @ Vt).float() + self.mu
+            if emit:
+                emit(i, R)
+            else:
+                out[i:i + step] = R
+            del R
+        del Yh
+        return out, streams, side
 
 
 def top_eigh(C, r, oversample=512, iters=6):
@@ -235,11 +261,22 @@ def calibrate(chunks):
     return dict(mu=mu.cpu(), Vt=Vt.half().cpu(), err=b.err), energy
 
 
+ROWS = 2048     # row chunks of X (on the host or the GPU) in the functions below
+
+
+def _chunks(X):
+    for i in range(0, X.shape[0], ROWS):
+        yield i, X[i:i + ROWS].to(DEV, non_blocking=True).float()
+
+
 def residual_svd(bg, X, m):
     """The first m principal directions of what the first NG shared components leave of X, centred."""
     Vg = bg.Vt[:NG]
-    R = X - bg.mu
-    R -= (R @ Vg.T) @ Vg
+    R = torch.empty(X.shape, device=DEV)
+    for i, x in _chunks(X):
+        x = x - bg.mu
+        R[i:i + ROWS] = x - (x @ Vg.T) @ Vg
+        del x
     R -= R.mean(0)
     U, S, Vr = torch.svd_lowrank(R, q=m + 32, niter=4)
     del R, U, S
@@ -250,16 +287,27 @@ def adapted(bg, X, m, Ua):
     """A{m}: NG shared components + the first m of Ua in int8, the mean shifted by the residual mean; the error table
     from X itself. Returns the basis and its bits (int8 vectors, fp16 scales, fp16 mean)."""
     Vg = bg.Vt[:NG]
-    Xc = X - bg.mu
-    rm = (Xc - (Xc @ Vg.T) @ Vg).mean(0).half().float()
+    n = X.shape[0]
+    rs = torch.zeros(X.shape[1], device=DEV, dtype=torch.float64)
+    for _, x in _chunks(X):
+        x = x - bg.mu
+        rs += (x - (x @ Vg.T) @ Vg).sum(0).double()
+        del x
+    rm = (rs / n).float().half().float()
     parts = [Vg]
     if m:
         U = Ua[:m]
         sc = (U.abs().amax(1, keepdim=True) / 127).half().float()
         parts.append((U / sc).round().clamp(-127, 127) * sc)
     Vt = torch.cat(parts)
-    var = ((Xc - rm) @ Vt.T).var(0)
-    del Xc
+    s1 = torch.zeros(Vt.shape[0], device=DEV, dtype=torch.float64)
+    s2 = torch.zeros_like(s1)
+    for _, x in _chunks(X):
+        y = ((x - bg.mu - rm) @ Vt.T).double()
+        s1 += y.sum(0)
+        s2 += (y * y).sum(0)
+        del x, y
+    var = ((s2 - s1 * s1 / n) / (n - 1)).float()
     Vt = Vt[var.argsort(descending=True)]
     Vt = torch.cat([Vt, torch.zeros((-Vt.shape[0]) % 1024, Vt.shape[1], device=DEV)])
     p = X.shape[1]
@@ -300,19 +348,24 @@ def encode_cache(basis_of, budget, X, K, V, c, s, mid):
     codes after Deflate plus the shift and scale; the bits of the basis are the caller's."""
     L, H, _, D = K.shape
     n, p = X['k'].shape
-    out = {'k': K.clone(), 'v': V.clone()}
+    a = mid.start
+    out = {}
     bits = 0
-    for nm in ('k', 'v'):
+    for nm, E in (('k', K), ('v', V)):
         B = basis_of(nm)
         groups = B.allocate(budget * p / 16)
-        Xh, streams, side = B.encode(X[nm].to(DEV, non_blocking=True), groups)
+        out[nm] = E.clone()
+        dst = out[nm]
+
+        def emit(i, R):
+            m = R.shape[0]
+            R = unflat(R, (L, H, m, D))
+            for l in range(L):
+                dst[l, :, a + i:a + i + m] = (rope(R[l], c[a + i:a + i + m], s[a + i:a + i + m]) if nm == 'k' else R[l]).half()
+        # X on the host: moved to the GPU in row chunks; the reconstruction goes to the cache in row chunks
+        _, streams, side = B.encode(X[nm], groups, emit)
         bits += (deflate_bytes(packed_codes(streams)) + side) * 8
-        del streams
-        R = unflat(Xh, (L, H, n, D))
-        if nm == 'k':
-            R = rope(R, c[mid], s[mid])
-        out[nm][:, :, mid] = R.half()
-        del Xh, R
+        del streams, B
         torch.cuda.empty_cache()
     return out['k'], out['v'], bits
 

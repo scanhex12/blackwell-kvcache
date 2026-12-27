@@ -6,3 +6,9 @@ tokenizers==0.23.3
 safetensors==0.8.0
 numpy==2.5.5
 pyarrow==26.0.1
+# the task evaluations (run_tasks.py)
+lm-eval==0.4.13
+datasets==5.2.0
+evaluate==0.4.6
+wonderwords==3.0.1
+nltk==3.10.4

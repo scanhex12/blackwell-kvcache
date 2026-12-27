@@ -188,8 +188,7 @@ def main():
             mk = torch.zeros_like(dep, dtype=torch.bool)
             mk[order[:int(frac * dep.numel())]] = True
             masks[f'top{int(frac * 100)}'] = mk
-        X = {'k': kvc.flat(kvc.unrope(K.float(), c, s)[:, :, mid]).cpu().pin_memory(),
-             'v': kvc.flat(V[:, :, mid].float()).cpu().pin_memory()}
+        X = {'k': kvc.flat_host(K, mid, c, s), 'v': kvc.flat_host(V, mid)}
         n = X['k'].shape[0]
         Nel = 2 * n * p
         npg = (n + PAGE - 1) // PAGE
@@ -212,10 +211,9 @@ def main():
         A, basis_bits = {}, 0
         for nm in ('k', 'v'):
             bg = kvc.Basis.saved(Z[nm], kvc.NG)
-            Xg = X[nm].to(kvc.DEV)
-            A[nm], bb = kvc.adapted(bg, Xg, 64, kvc.residual_svd(bg, Xg, 64))
+            A[nm], bb = kvc.adapted(bg, X[nm], 64, kvc.residual_svd(bg, X[nm], 64))    # X on the host
             basis_bits += bb
-            del bg, Xg
+            del bg
             torch.cuda.empty_cache()
         torch.cuda.synchronize()
         t_basis = time.time() - t0

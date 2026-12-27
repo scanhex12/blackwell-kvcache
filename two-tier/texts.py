@@ -17,6 +17,8 @@ MODELS = {
     'qwen2.5-7b': 'Qwen/Qwen2.5-7B-Instruct',
     # The same weights as meta-llama/Llama-3.1-8B-Instruct, without the gate; LLAMA_REPO overrides it.
     'llama3.1-8b': os.environ.get('LLAMA_REPO', 'unsloth/Meta-Llama-3.1-8B-Instruct'),
+    # The base model, as in the Llama 3.1 8B rows of table 2 of KVTC (the task evaluations, tasks.py).
+    'llama3.1-8b-base': os.environ.get('LLAMA_BASE_REPO', 'unsloth/Meta-Llama-3.1-8B'),
 }
 
 T, C = 8192, 512
