@@ -1,0 +1,321 @@
+"""KVTC and A64 for one model: the shared cross-layer basis, the per-sequence additions of A64, the bit allocation by
+dynamic programming, min-max quantization, the byte layout for Deflate and the NLL of the continuation.
+
+KVTC (arXiv 2511.01815) is reimplemented from the paper; the authors' code is not public.
+  Separately for K and V: RoPE is removed from K, all layers and heads are concatenated into one vector per token
+  (p = L * H * D), PCA from calibration texts of another domain, the coordinates are quantized in aligned groups of
+  16/64/256/1024 consecutive coordinates by per-token min-max with an fp16 shift and scale, and the number of bits
+  0..8 of each group is chosen by dynamic programming that minimises the reconstruction error on the calibration
+  samples under a budget that counts the shift and the scale. The first SINK and the last WIN tokens stay in fp16
+  and are not counted in the bits, as in the paper.
+A64: the first NG components of the shared basis, plus the mean of the residual of the sequence and its first m
+  principal directions (randomized SVD), stored in int8 with an fp16 scale per vector; the error table of the dynamic
+  programming is computed on the sequence itself. The bits of the vectors and of the mean are counted.
+"""
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+import torch
+
+DEV = 'cuda'
+SINK, WIN = 4, 128
+SIZES = (1, 4, 16, 64)          # group sizes in units of 16 coordinates
+BMAX = 8
+R_MAX = 10240                   # components of the shared basis (the paper: 10K)
+NCHUNK = 20                     # calibration chunks of 8192 tokens, about 160K tokens as in the paper
+NKEEP = 2                       # chunks kept as samples for the error table of the dynamic programming
+NG = 2048                       # shared components that A64 keeps
+CHUNK = 65536                   # Deflate in independent chunks of 64 KiB
+
+_POOL = None
+
+
+def pool():
+    global _POOL
+    if _POOL is None:
+        _POOL = ProcessPoolExecutor(16)
+    return _POOL
+
+
+# ------------------------------------------------------------------ RoPE and layout
+
+def rotary(model, T):
+    """cos and sin [T, D] of the model's own rotary embedding (with its scaling, e.g. the llama3 one)."""
+    rot = model.model.rotary_emb
+    x = torch.zeros(1, 1, T, 1, device=DEV)
+    c, s = rot(x, torch.arange(T, device=DEV)[None])
+    return c[0].float(), s[0].float()
+
+
+def rotate_half(x):
+    h = x.shape[-1] // 2
+    return torch.cat([-x[..., h:], x[..., :h]], -1)
+
+
+def unrope(k, c, s):
+    return k * c - rotate_half(k) * s
+
+
+def rope(k, c, s):
+    return k * c + rotate_half(k) * s
+
+
+def flat(X):            # [L, H, T, D] -> [T, L*H*D]
+    return X.permute(2, 0, 1, 3).reshape(X.shape[2], -1)
+
+
+def unflat(Y, shape):   # [T, L*H*D] -> [L, H, T, D]
+    L, H, T, D = shape
+    return Y.reshape(T, L, H, D).permute(1, 2, 0, 3)
+
+
+def prefill(model, ids):
+    """K (after RoPE, as the cache holds it) and V of every layer: [L, H, T, D] fp16."""
+    with torch.no_grad():
+        o = model.model(input_ids=ids[None].to(DEV), use_cache=True)
+    cache = o.cache if hasattr(o, 'cache') else o.past_key_values
+    del o
+    K = torch.stack([cache.layers[i].keys[0] for i in range(len(cache.layers))])
+    V = torch.stack([cache.layers[i].values[0] for i in range(len(cache.layers))])
+    del cache
+    return K, V
+
+
+# ------------------------------------------------------------------ quantization and the basis
+
+def minmax_group(Y, g, b):
+    """Y [n, m*g] -> reconstruction and codes (uint8): per token and group min-max with fp16 shift and scale."""
+    n = Y.shape[0]
+    Z = Y.reshape(n, -1, g)
+    if b == 0:
+        return torch.zeros_like(Y), None
+    mn = Z.min(-1, keepdim=True).values.half().float()
+    sc = ((Z.max(-1, keepdim=True).values - mn) / (2 ** b - 1)).clamp_min(1e-8).half().float()
+    q = ((Z - mn) / sc).round().clamp(0, 2 ** b - 1)
+    return (q * sc + mn).reshape(n, -1), q.to(torch.uint8).reshape(n, -1)
+
+
+class Basis:
+    """mu [p], Vt [r, p] with r a multiple of 1024, and the error table of the dynamic programming."""
+
+    @classmethod
+    def saved(cls, z, rows=None):
+        b = cls.__new__(cls)
+        b.mu = z['mu'].to(DEV).float()
+        b.Vt = (z['Vt'][:rows] if rows else z['Vt']).to(DEV).float()
+        b.err = z['err']
+        b.U = b.Vt.shape[0] // 16
+        return b
+
+    def __init__(self, mu, Vt, Xs):
+        """Xs [n, p]: samples of which the error table is measured."""
+        self.mu, self.Vt = mu, Vt
+        self.U = Vt.shape[0] // 16
+        Yc = (Xs - mu) @ Vt.T
+        n = Yc.shape[0]
+        self.err = {}
+        for s in SIZES:
+            for b in range(BMAX + 1):
+                R, _ = minmax_group(Yc, 16 * s, b)
+                self.err[(s, b)] = ((R - Yc) ** 2).reshape(n, -1, 16 * s).sum((0, 2)).div(n).cpu().tolist()
+                del R
+        del Yc
+
+    def allocate(self, budget_units):
+        """Groups (unit, size, bits) by dynamic programming over unit positions; the cost per token in units of 16 bits
+        is b*s + 2 (fp16 shift and scale) for b > 0."""
+        U, B = self.U, int(budget_units)
+        inf = float('inf')
+        dp = torch.full((U + 1, B + 1), inf, device=DEV, dtype=torch.float64)
+        dp[0, 0] = 0
+        choice = torch.zeros((U + 1, B + 1, 3), dtype=torch.long, device=DEV)
+        ar = torch.arange(B + 1, device=DEV)
+        for i in range(1, U + 1):
+            best = torch.full((B + 1,), inf, device=DEV, dtype=torch.float64)
+            arg = torch.zeros((B + 1, 3), dtype=torch.long, device=DEV)
+            for s in SIZES:
+                if i % s:
+                    continue
+                j = i // s - 1
+                for b in range(BMAX + 1):
+                    cost = b * s + 2 if b else 0
+                    if cost > B:
+                        continue
+                    cand = torch.full((B + 1,), inf, device=DEV, dtype=torch.float64)
+                    cand[cost:] = dp[i - s, :B + 1 - cost] + self.err[(s, b)][j]
+                    m = cand < best
+                    best = torch.where(m, cand, best)
+                    arg[m] = torch.stack([torch.full_like(ar[m], s), torch.full_like(ar[m], b), ar[m] - cost], 1)
+            dp[i] = best
+            choice[i] = arg
+        c = int(dp[U].argmin())
+        i = U
+        groups = []
+        while i > 0:
+            s, b, pc = (int(v) for v in choice[i, c])
+            groups.append((i - s, s, b))
+            i -= s
+            c = pc
+        return groups[::-1]
+
+    def encode(self, X, groups):
+        """Reconstruction [n, p], code streams [(codes [n, 16*s], bits)] and the bytes of the shifts and scales."""
+        Y = (X - self.mu) @ self.Vt.T
+        Yh = torch.zeros_like(Y)
+        streams = []
+        side = 0
+        for u, s, b in groups:
+            if b == 0:
+                continue
+            a, e = 16 * u, 16 * (u + s)
+            R, q = minmax_group(Y[:, a:e], 16 * s, b)
+            Yh[:, a:e] = R
+            streams.append((q, b))
+            side += Y.shape[0] * 4
+        del Y
+        return Yh @ self.Vt + self.mu, streams, side
+
+
+def calibrate(chunks):
+    """chunks: list of [n_i, p] fp16 CPU tensors. The shared basis: the mean, the first R_MAX eigenvectors of the
+    covariance, and the error table on the last NKEEP chunks."""
+    p = chunks[0].shape[1]
+    shift = chunks[0].to(DEV).float().mean(0)
+    C = torch.zeros(p, p, device=DEV)
+    s = torch.zeros(p, device=DEV, dtype=torch.float64)
+    n = 0
+    for x in chunks:
+        X = x.to(DEV).float() - shift
+        C.addmm_(X.T, X)
+        s += X.sum(0).double()
+        n += X.shape[0]
+        del X
+    d_mu = (s / n).float()
+    C.div_(n).sub_(d_mu[:, None] * d_mu[None, :])
+    mu = shift + d_mu
+    w, E = torch.linalg.eigh(C)
+    del C
+    torch.cuda.empty_cache()
+    r = min(R_MAX, p // 1024 * 1024)
+    Vt = E[:, -r:].flip(1).T.contiguous().half().float()
+    energy = float(w.flip(0)[:r].sum() / w.sum())
+    del E, w
+    torch.cuda.empty_cache()
+    Xs = torch.cat(chunks[-NKEEP:]).to(DEV).float()
+    b = Basis(mu, Vt, Xs)
+    del Xs
+    return dict(mu=mu.cpu(), Vt=Vt.half().cpu(), err=b.err), energy
+
+
+def residual_svd(bg, X, m):
+    """The first m principal directions of what the first NG shared components leave of X, centred."""
+    Vg = bg.Vt[:NG]
+    R = X - bg.mu
+    R -= (R @ Vg.T) @ Vg
+    R -= R.mean(0)
+    U, S, Vr = torch.svd_lowrank(R, q=m + 32, niter=4)
+    del R, U, S
+    return Vr[:, :m].T.contiguous()
+
+
+def adapted(bg, X, m, Ua):
+    """A{m}: NG shared components + the first m of Ua in int8, the mean shifted by the residual mean; the error table
+    from X itself. Returns the basis and its bits (int8 vectors, fp16 scales, fp16 mean)."""
+    Vg = bg.Vt[:NG]
+    Xc = X - bg.mu
+    rm = (Xc - (Xc @ Vg.T) @ Vg).mean(0).half().float()
+    parts = [Vg]
+    if m:
+        U = Ua[:m]
+        sc = (U.abs().amax(1, keepdim=True) / 127).half().float()
+        parts.append((U / sc).round().clamp(-127, 127) * sc)
+    Vt = torch.cat(parts)
+    var = ((Xc - rm) @ Vt.T).var(0)
+    del Xc
+    Vt = Vt[var.argsort(descending=True)]
+    Vt = torch.cat([Vt, torch.zeros((-Vt.shape[0]) % 1024, Vt.shape[1], device=DEV)])
+    p = X.shape[1]
+    return Basis(bg.mu + rm, Vt, X), m * p * 8 + m * 16 + p * 16
+
+
+# ------------------------------------------------------------------ bits
+
+def _deflate(buf):
+    out = 0
+    for off in range(0, len(buf), CHUNK):
+        c = buf[off:off + CHUNK]
+        co = zlib.compressobj(6, zlib.DEFLATED, -15)
+        out += min(len(c), len(co.compress(c) + co.flush()))
+    return out
+
+
+def deflate_bytes(arr_u8):
+    b = arr_u8.tobytes()
+    step = CHUNK * 64
+    return sum(pool().map(_deflate, [b[i:i + step] for i in range(0, len(b), step)]))
+
+
+def packed_codes(streams):
+    """Codes of one coordinate of consecutive tokens, 8 // bits of them per byte, coordinate after coordinate."""
+    parts = []
+    for q, b in streams:
+        z = q.long().T.contiguous()
+        k = max(1, 8 // b)
+        z = torch.nn.functional.pad(z, (0, (-z.shape[1]) % k)).view(z.shape[0], -1, k)
+        parts.append(sum(z[:, :, i] << (b * i) for i in range(k)).to(torch.uint8).cpu().numpy().reshape(-1))
+    return np.concatenate(parts)
+
+
+def encode_cache(basis_of, budget, X, K, V, c, s, mid):
+    """The prefix cache with the tokens of `mid` reconstructed from the basis of each name at `budget` nominal bits per
+    element. X: {'k', 'v'} -> [n, p] on the host (K without RoPE). Returns K, V [L, H, T, D] fp16 and the bits of the
+    codes after Deflate plus the shift and scale; the bits of the basis are the caller's."""
+    L, H, _, D = K.shape
+    n, p = X['k'].shape
+    out = {'k': K.clone(), 'v': V.clone()}
+    bits = 0
+    for nm in ('k', 'v'):
+        B = basis_of(nm)
+        groups = B.allocate(budget * p / 16)
+        Xh, streams, side = B.encode(X[nm].to(DEV, non_blocking=True), groups)
+        bits += (deflate_bytes(packed_codes(streams)) + side) * 8
+        del streams
+        R = unflat(Xh, (L, H, n, D))
+        if nm == 'k':
+            R = rope(R, c[mid], s[mid])
+        out[nm][:, :, mid] = R.half()
+        del Xh, R
+        torch.cuda.empty_cache()
+    return out['k'], out['v'], bits
+
+
+# ------------------------------------------------------------------ quality
+
+def tok_nll(model, ids, K, V, T, chunk=256):
+    """NLL of each token of the continuation ids[T:] after the prefix cache K, V (after RoPE) [L, H, T, D]."""
+    from transformers import DynamicCache
+    c = DynamicCache(config=model.config)
+    for l in range(K.shape[0]):
+        c.update(K[l][None].half(), V[l][None].half(), l)
+    cont = ids[T:].to(DEV)
+    pos = torch.arange(T, T + cont.numel(), device=DEV)[None]
+    with torch.no_grad():
+        h = model.model(input_ids=cont[None], cache=c, position_ids=pos).last_hidden_state[0]
+        out = []
+        for i in range(0, cont.numel() - 1, chunk):
+            j = min(i + chunk, cont.numel() - 1)
+            lp = torch.log_softmax(model.lm_head(h[i:j]).float(), -1)
+            out.append(-lp.gather(1, cont[i + 1:j + 1, None])[:, 0])
+    del c, h
+    return torch.cat(out)
+
+
+def tok_nll_noprefix(model, ids, T):
+    """NLL of the same tokens without the prefix: tokens where it grows the most depend on the prefix the most."""
+    cont = ids[T:].to(DEV)
+    with torch.no_grad():
+        h = model.model(input_ids=cont[None]).last_hidden_state[0]
+        lp = torch.cat([torch.log_softmax(model.lm_head(h[i:i + 256]).float(), -1).gather(1, cont[i + 1:i + 257, None])[:, 0]
+                        for i in range(0, cont.numel() - 1, 256)])
+    return -lp[:cont.numel() - 1]
