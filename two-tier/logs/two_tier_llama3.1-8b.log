@@ -135,3 +135,15 @@ llama3.1-8b code 6 kvtc     {'budget': 0.35} dNLL all=+0.1024 top10=+0.3279 stor
 llama3.1-8b code 6 kvtc     {'budget': 0.5} dNLL all=+0.0602 top10=+0.2111 store_bpe=0.438 gpu_bpe=0.438
 llama3.1-8b code 6 kvtc     {'budget': 0.75} dNLL all=+0.0355 top10=+0.1274 store_bpe=0.652 gpu_bpe=0.652
 llama3.1-8b code 6 base     {'budget': 0.25} dNLL all=+0.0473 top10=+0.2398 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.054
+llama3.1-8b code 6 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0018 top10=+0.0531 store_bpe=0.485 gpu_bpe=0.293 refine_bpe=0.192 hit=0.723 new_kb_per_block=1250.967
+llama3.1-8b code 6 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0033 top10=+0.0223 store_bpe=0.679 gpu_bpe=0.293 refine_bpe=0.386 hit=0.893 new_kb_per_block=1782.363
+llama3.1-8b code 6 base     {'budget': 0.35} dNLL all=+0.0448 top10=+0.2156 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.054
+llama3.1-8b code 6 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0039 top10=+0.0275 store_bpe=0.602 gpu_bpe=0.410 refine_bpe=0.192 hit=0.724 new_kb_per_block=1254.560
+llama3.1-8b code 6 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0031 top10=+0.0047 store_bpe=0.796 gpu_bpe=0.410 refine_bpe=0.387 hit=0.894 new_kb_per_block=1788.600
+llama3.1-8b code 6 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0147 top10=+0.0665 store_bpe=0.478 gpu_bpe=0.410 refine_bpe=0.068 hit=0.494 new_kb_per_block=489.159
+llama3.1-8b code 6 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0052 top10=+0.0389 store_bpe=0.544 gpu_bpe=0.410 refine_bpe=0.135 hit=0.722 new_kb_per_block=871.693
+llama3.1-8b code 6 done in 117.5 s, peak GPU memory 21.1 GiB
+llama3.1-8b code 7 kvtc     {'budget': 0.35} dNLL all=+0.0036 top10=+0.1385 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b code 7 kvtc     {'budget': 0.5} dNLL all=-0.0001 top10=+0.1090 store_bpe=0.438 gpu_bpe=0.438
+llama3.1-8b code 7 kvtc     {'budget': 0.75} dNLL all=-0.0059 top10=+0.0688 store_bpe=0.652 gpu_bpe=0.652
+llama3.1-8b code 7 base     {'budget': 0.25} dNLL all=+0.0015 top10=-0.0055 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.064
