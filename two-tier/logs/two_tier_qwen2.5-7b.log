@@ -1,0 +1,13 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (262210 > 131072). Running this sequence through the model will result in indexing errors
+qwen2.5-7b wiki 0 kvtc     {'budget': 0.35} dNLL all=+0.1009 top10=+0.6247 store_bpe=0.318 gpu_bpe=0.318
+qwen2.5-7b wiki 0 kvtc     {'budget': 0.5} dNLL all=+0.0724 top10=+0.4399 store_bpe=0.445 gpu_bpe=0.445
+qwen2.5-7b wiki 0 kvtc     {'budget': 0.75} dNLL all=+0.0654 top10=+0.3741 store_bpe=0.670 gpu_bpe=0.670
+qwen2.5-7b wiki 0 base     {'budget': 0.25} dNLL all=+0.0426 top10=+0.3751 store_bpe=0.289 gpu_bpe=0.289 t_base_basis=0.958
+qwen2.5-7b wiki 0 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0141 top10=+0.1141 store_bpe=0.474 gpu_bpe=0.289 refine_bpe=0.185 hit=0.717 new_kb_per_block=490.544
+qwen2.5-7b wiki 0 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0097 top10=+0.0705 store_bpe=0.661 gpu_bpe=0.289 refine_bpe=0.372 hit=0.864 new_kb_per_block=664.979
+qwen2.5-7b wiki 0 base     {'budget': 0.35} dNLL all=+0.0288 top10=+0.2198 store_bpe=0.377 gpu_bpe=0.377 t_base_basis=0.958
+qwen2.5-7b wiki 0 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0108 top10=+0.1034 store_bpe=0.563 gpu_bpe=0.377 refine_bpe=0.185 hit=0.720 new_kb_per_block=494.131
+qwen2.5-7b wiki 0 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0093 top10=+0.0749 store_bpe=0.750 gpu_bpe=0.377 refine_bpe=0.372 hit=0.866 new_kb_per_block=671.561
+qwen2.5-7b wiki 0 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0244 top10=+0.1821 store_bpe=0.441 gpu_bpe=0.377 refine_bpe=0.064 hit=0.482 new_kb_per_block=178.470
+qwen2.5-7b wiki 0 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0131 top10=+0.1060 store_bpe=0.504 gpu_bpe=0.377 refine_bpe=0.127 hit=0.720 new_kb_per_block=335.780
+qwen2.5-7b wiki 0 done in 84.1 s, peak GPU memory 17.6 GiB

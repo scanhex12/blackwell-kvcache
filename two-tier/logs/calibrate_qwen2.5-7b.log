@@ -1,0 +1,46 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13693381 > 131072). Running this sequence through the model will result in indexing errors
+qwen2.5-7b wiki chunk 0
+qwen2.5-7b wiki chunk 1
+qwen2.5-7b wiki chunk 2
+qwen2.5-7b wiki chunk 3
+qwen2.5-7b wiki chunk 4
+qwen2.5-7b wiki chunk 5
+qwen2.5-7b wiki chunk 6
+qwen2.5-7b wiki chunk 7
+qwen2.5-7b wiki chunk 8
+qwen2.5-7b wiki chunk 9
+qwen2.5-7b wiki chunk 10
+qwen2.5-7b wiki chunk 11
+qwen2.5-7b wiki chunk 12
+qwen2.5-7b wiki chunk 13
+qwen2.5-7b wiki chunk 14
+qwen2.5-7b wiki chunk 15
+qwen2.5-7b wiki chunk 16
+qwen2.5-7b wiki chunk 17
+qwen2.5-7b wiki chunk 18
+qwen2.5-7b wiki chunk 19
+qwen2.5-7b cxx chunk 0
+qwen2.5-7b cxx chunk 1
+qwen2.5-7b cxx chunk 2
+qwen2.5-7b cxx chunk 3
+qwen2.5-7b cxx chunk 4
+qwen2.5-7b cxx chunk 5
+qwen2.5-7b cxx chunk 6
+qwen2.5-7b cxx chunk 7
+qwen2.5-7b cxx chunk 8
+qwen2.5-7b cxx chunk 9
+qwen2.5-7b cxx chunk 10
+qwen2.5-7b cxx chunk 11
+qwen2.5-7b cxx chunk 12
+qwen2.5-7b cxx chunk 13
+qwen2.5-7b cxx chunk 14
+qwen2.5-7b cxx chunk 15
+qwen2.5-7b cxx chunk 16
+qwen2.5-7b cxx chunk 17
+qwen2.5-7b cxx chunk 18
+qwen2.5-7b cxx chunk 19
+qwen2.5-7b wiki k: {'energy_kept': 0.9987162947654724, 'rows': 10240, 'p': 14336, 'seconds': 12.51291275024414}
+qwen2.5-7b wiki v: {'energy_kept': 0.9977447986602783, 'rows': 10240, 'p': 14336, 'seconds': 12.619244575500488}
+qwen2.5-7b cxx k: {'energy_kept': 0.9996263980865479, 'rows': 10240, 'p': 14336, 'seconds': 12.325567483901978}
+qwen2.5-7b cxx v: {'energy_kept': 0.9994031190872192, 'rows': 10240, 'p': 14336, 'seconds': 12.374674797058105}
+exit 0
