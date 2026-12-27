@@ -47,3 +47,22 @@ qwen2.5-7b wiki 3 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0022
 qwen2.5-7b wiki 3 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=-0.0024 top10=-0.0005 store_bpe=0.439 gpu_bpe=0.371 refine_bpe=0.068 hit=0.482 new_kb_per_block=153.794
 qwen2.5-7b wiki 3 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=-0.0019 top10=-0.0067 store_bpe=0.502 gpu_bpe=0.371 refine_bpe=0.131 hit=0.614 new_kb_per_block=257.077
 qwen2.5-7b wiki 3 done in 81.8 s, peak GPU memory 18.0 GiB
+qwen2.5-7b wiki 4 kvtc     {'budget': 0.35} dNLL all=+0.0887 top10=+0.7530 store_bpe=0.318 gpu_bpe=0.318
+qwen2.5-7b wiki 4 kvtc     {'budget': 0.5} dNLL all=+0.0728 top10=+0.5526 store_bpe=0.445 gpu_bpe=0.445
+qwen2.5-7b wiki 4 kvtc     {'budget': 0.75} dNLL all=+0.0515 top10=+0.3437 store_bpe=0.670 gpu_bpe=0.670
+qwen2.5-7b wiki 4 base     {'budget': 0.25} dNLL all=+0.0263 top10=+0.3035 store_bpe=0.289 gpu_bpe=0.289 t_base_basis=0.920
+qwen2.5-7b wiki 4 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0107 top10=+0.1373 store_bpe=0.476 gpu_bpe=0.289 refine_bpe=0.186 hit=0.727 new_kb_per_block=448.765
+qwen2.5-7b wiki 4 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0094 top10=+0.0910 store_bpe=0.664 gpu_bpe=0.289 refine_bpe=0.375 hit=0.858 new_kb_per_block=612.025
+qwen2.5-7b wiki 4 base     {'budget': 0.35} dNLL all=+0.0164 top10=+0.2225 store_bpe=0.377 gpu_bpe=0.377 t_base_basis=0.920
+qwen2.5-7b wiki 4 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0042 top10=+0.0969 store_bpe=0.564 gpu_bpe=0.377 refine_bpe=0.187 hit=0.732 new_kb_per_block=458.806
+qwen2.5-7b wiki 4 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0054 top10=+0.0679 store_bpe=0.752 gpu_bpe=0.377 refine_bpe=0.375 hit=0.860 new_kb_per_block=617.717
+qwen2.5-7b wiki 4 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0068 top10=+0.1657 store_bpe=0.442 gpu_bpe=0.377 refine_bpe=0.065 hit=0.529 new_kb_per_block=174.967
+qwen2.5-7b wiki 4 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0064 top10=+0.0998 store_bpe=0.506 gpu_bpe=0.377 refine_bpe=0.128 hit=0.732 new_kb_per_block=313.198
+qwen2.5-7b wiki 4 done in 81.3 s, peak GPU memory 18.0 GiB
+qwen2.5-7b wiki 5 kvtc     {'budget': 0.35} dNLL all=+0.1943 top10=+1.3402 store_bpe=0.319 gpu_bpe=0.319
+qwen2.5-7b wiki 5 kvtc     {'budget': 0.5} dNLL all=+0.1347 top10=+0.9321 store_bpe=0.445 gpu_bpe=0.445
+qwen2.5-7b wiki 5 kvtc     {'budget': 0.75} dNLL all=+0.0785 top10=+0.6028 store_bpe=0.670 gpu_bpe=0.670
+qwen2.5-7b wiki 5 base     {'budget': 0.25} dNLL all=+0.0344 top10=+0.3410 store_bpe=0.289 gpu_bpe=0.289 t_base_basis=0.920
+qwen2.5-7b wiki 5 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0263 top10=+0.2810 store_bpe=0.471 gpu_bpe=0.289 refine_bpe=0.181 hit=0.462 new_kb_per_block=413.958
+qwen2.5-7b wiki 5 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0199 top10=+0.2361 store_bpe=0.655 gpu_bpe=0.289 refine_bpe=0.365 hit=0.668 new_kb_per_block=665.170
+qwen2.5-7b wiki 5 base     {'budget': 0.35} dNLL all=+0.0210 top10=+0.2536 store_bpe=0.374 gpu_bpe=0.374 t_base_basis=0.920
