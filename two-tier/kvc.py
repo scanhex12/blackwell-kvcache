@@ -177,6 +177,33 @@ class Basis:
         return Yh @ self.Vt + self.mu, streams, side
 
 
+def top_eigh(C, r, oversample=512, iters=6):
+    """The r largest eigenvalues (descending) and their eigenvectors as rows of a symmetric PSD C. cuSOLVER `syevd`
+    takes a 32-bit workspace size of about 2 p^2, so for p > 16384 (Llama: 32768) the full `eigh` fails; there, a
+    block subspace iteration with Rayleigh-Ritz on r + oversample vectors."""
+    p = C.shape[0]
+    if p <= 16384:
+        w, E = torch.linalg.eigh(C)
+        res = w.flip(0)[:r].clone(), E[:, -r:].flip(1).T.contiguous()
+        del w, E
+        torch.cuda.empty_cache()
+        return res
+    k = min(p, r + oversample)
+    g = torch.Generator(device=C.device).manual_seed(0)
+    Q = torch.randn(p, k, device=C.device, generator=g)
+    for _ in range(iters):
+        Q = torch.linalg.qr(C @ Q).Q
+        torch.cuda.empty_cache()
+    B = Q.T @ (C @ Q)
+    w, U = torch.linalg.eigh((B + B.T) / 2)
+    del B
+    V = (Q @ U[:, -r:].flip(1)).T.contiguous()
+    res = w.flip(0)[:r].clone(), V
+    del Q, U, w
+    torch.cuda.empty_cache()
+    return res
+
+
 def calibrate(chunks):
     """chunks: list of [n_i, p] fp16 CPU tensors. The shared basis: the mean, the first R_MAX eigenvectors of the
     covariance, and the error table on the last NKEEP chunks."""
@@ -194,13 +221,13 @@ def calibrate(chunks):
     d_mu = (s / n).float()
     C.div_(n).sub_(d_mu[:, None] * d_mu[None, :])
     mu = shift + d_mu
-    w, E = torch.linalg.eigh(C)
-    del C
-    torch.cuda.empty_cache()
     r = min(R_MAX, p // 1024 * 1024)
-    Vt = E[:, -r:].flip(1).T.contiguous().half().float()
-    energy = float(w.flip(0)[:r].sum() / w.sum())
-    del E, w
+    trace = float(C.diagonal().sum())
+    w, Vt = top_eigh(C, r)
+    del C
+    Vt = Vt.half().float()
+    energy = float(w.sum() / trace)
+    del w
     torch.cuda.empty_cache()
     Xs = torch.cat(chunks[-NKEEP:]).to(DEV).float()
     b = Basis(mu, Vt, Xs)
