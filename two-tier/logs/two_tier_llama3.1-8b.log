@@ -147,3 +147,11 @@ llama3.1-8b code 7 kvtc     {'budget': 0.35} dNLL all=+0.0036 top10=+0.1385 stor
 llama3.1-8b code 7 kvtc     {'budget': 0.5} dNLL all=-0.0001 top10=+0.1090 store_bpe=0.438 gpu_bpe=0.438
 llama3.1-8b code 7 kvtc     {'budget': 0.75} dNLL all=-0.0059 top10=+0.0688 store_bpe=0.652 gpu_bpe=0.652
 llama3.1-8b code 7 base     {'budget': 0.25} dNLL all=+0.0015 top10=-0.0055 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.064
+llama3.1-8b code 7 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0021 top10=-0.0091 store_bpe=0.473 gpu_bpe=0.293 refine_bpe=0.180 hit=0.624 new_kb_per_block=930.038
+llama3.1-8b code 7 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0031 top10=-0.0047 store_bpe=0.657 gpu_bpe=0.293 refine_bpe=0.364 hit=0.805 new_kb_per_block=1421.624
+llama3.1-8b code 7 base     {'budget': 0.35} dNLL all=+0.0013 top10=-0.0051 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.064
+llama3.1-8b code 7 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0013 top10=-0.0168 store_bpe=0.590 gpu_bpe=0.410 refine_bpe=0.180 hit=0.622 new_kb_per_block=925.421
+llama3.1-8b code 7 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0021 top10=-0.0095 store_bpe=0.774 gpu_bpe=0.410 refine_bpe=0.363 hit=0.804 new_kb_per_block=1413.363
+llama3.1-8b code 7 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0006 top10=-0.0143 store_bpe=0.470 gpu_bpe=0.410 refine_bpe=0.060 hit=0.436 new_kb_per_block=335.836
+llama3.1-8b code 7 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=-0.0012 top10=-0.0082 store_bpe=0.528 gpu_bpe=0.410 refine_bpe=0.117 hit=0.624 new_kb_per_block=599.625
+llama3.1-8b code 7 done in 115.1 s, peak GPU memory 21.1 GiB
