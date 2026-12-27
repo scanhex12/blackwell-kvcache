@@ -1,0 +1,47 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "ruler_vt",
+ "method": "kvtc:1.0",
+ "params": {
+  "kind": "kvtc",
+  "budget": 1.0
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "name": "ruler_vt",
+  "alias": "ruler_vt",
+  "sample_len": 500,
+  "4096,none": -1,
+  "4096_stderr,none": "N/A",
+  "8192,none": 0.9984,
+  "8192_stderr,none": "N/A"
+ },
+ "size": {
+  "bpe": 0.6038384460856188,
+  "gpu_bpe": 0.6038384460856188,
+  "cr": 26.49715350806157,
+  "gpu_cr": 26.49715350806157
+ },
+ "totals": {
+  "bits": 154879203432.0,
+  "gpu_bits": 154879203432.0,
+  "elems": 256491126784.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 14472.0,
+  "prompt_tokens": 3958663.0,
+  "compressed_tokens": 3911744.0,
+  "seconds": 3357.0280985832214
+ },
+ "seconds": 3387.4254360198975,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
