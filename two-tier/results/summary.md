@@ -2,6 +2,24 @@
 
 Mean over sequences. Stored and on the GPU: measured bits per element, with the side data. dNLL: mean NLL of the 512 continuation tokens with the compressed prefix cache minus with the exact one; top10: over the 10% of tokens that depend on the prefix the most. Hit: the share of the selected pages that are stored. Fetched: new compressed refinement bytes per block of 8 tokens, K and V of all layers.
 
+## llama3.1-8b {#llama31-8b}
+
+Sequences: wiki 1
+
+| Method | Stored, bits/elem | On the GPU, bits/elem | dNLL all | dNLL top10 | Hit | Fetched, KB per block |
+|---|---|---|---|---|---|---|
+| base 0.25 only | 0.293 | 0.293 | +0.0603 | 0.343 | — | — |
+| KVTC 0.35 | 0.306 | — | +0.1247 | 0.821 | — | — |
+| base 0.35 only | 0.410 | 0.410 | +0.0602 | 0.360 | — | — |
+| KVTC 0.5 | 0.443 | — | +0.0902 | 0.569 | — | — |
+| base 0.35, eps 1.5, S 5% | 0.474 | 0.410 | +0.0430 | 0.240 | 39% | 417 |
+| base 0.25, eps 1.0, S 10% | 0.480 | 0.293 | +0.0264 | 0.154 | 62% | 1105 |
+| base 0.35, eps 1.5, S 10% | 0.536 | 0.410 | +0.0289 | 0.158 | 62% | 746 |
+| base 0.35, eps 1.0, S 10% | 0.597 | 0.410 | +0.0284 | 0.188 | 62% | 1105 |
+| KVTC 0.75 | 0.664 | — | +0.0520 | 0.300 | — | — |
+| base 0.25, eps 1.0, S 20% | 0.668 | 0.293 | +0.0048 | 0.031 | 87% | 1745 |
+| base 0.35, eps 1.0, S 20% | 0.785 | 0.410 | +0.0060 | 0.058 | 87% | 1746 |
+
 ## qwen2.5-7b {#qwen25-7b}
 
 Sequences: code 8, wiki 8
