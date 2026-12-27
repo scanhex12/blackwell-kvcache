@@ -20,3 +20,18 @@ llama3.1-8b wiki 4 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=-0.007
 llama3.1-8b wiki 4 base     {'budget': 0.35} dNLL all=+0.0403 top10=+0.3580 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.056
 llama3.1-8b wiki 4 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=-0.0017 top10=+0.0401 store_bpe=0.597 gpu_bpe=0.410 refine_bpe=0.187 hit=0.672 new_kb_per_block=1035.910
 llama3.1-8b wiki 4 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0046 top10=+0.0028 store_bpe=0.786 gpu_bpe=0.410 refine_bpe=0.377 hit=0.870 new_kb_per_block=1548.164
+llama3.1-8b wiki 4 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0144 top10=+0.1360 store_bpe=0.473 gpu_bpe=0.410 refine_bpe=0.064 hit=0.444 new_kb_per_block=383.620
+llama3.1-8b wiki 4 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0046 top10=+0.0688 store_bpe=0.536 gpu_bpe=0.410 refine_bpe=0.126 hit=0.670 new_kb_per_block=695.689
+llama3.1-8b wiki 4 done in 118.5 s, peak GPU memory 21.1 GiB
+llama3.1-8b wiki 5 kvtc     {'budget': 0.35} dNLL all=+0.1338 top10=+0.8114 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b wiki 5 kvtc     {'budget': 0.5} dNLL all=+0.0838 top10=+0.5224 store_bpe=0.443 gpu_bpe=0.443
+llama3.1-8b wiki 5 kvtc     {'budget': 0.75} dNLL all=+0.0470 top10=+0.2316 store_bpe=0.664 gpu_bpe=0.664
+llama3.1-8b wiki 5 base     {'budget': 0.25} dNLL all=+0.0238 top10=+0.2742 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.062
+llama3.1-8b wiki 5 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0165 top10=+0.1291 store_bpe=0.475 gpu_bpe=0.293 refine_bpe=0.182 hit=0.576 new_kb_per_block=1114.039
+llama3.1-8b wiki 5 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0100 top10=+0.0866 store_bpe=0.659 gpu_bpe=0.293 refine_bpe=0.366 hit=0.778 new_kb_per_block=1719.450
+llama3.1-8b wiki 5 base     {'budget': 0.35} dNLL all=+0.0254 top10=+0.2854 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.062
+llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0158 top10=+0.1328 store_bpe=0.591 gpu_bpe=0.410 refine_bpe=0.182 hit=0.577 new_kb_per_block=1115.963
+llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0089 top10=+0.0861 store_bpe=0.775 gpu_bpe=0.410 refine_bpe=0.365 hit=0.779 new_kb_per_block=1719.128
+llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0206 top10=+0.1958 store_bpe=0.470 gpu_bpe=0.410 refine_bpe=0.061 hit=0.385 new_kb_per_block=408.988
+llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0134 top10=+0.1429 store_bpe=0.529 gpu_bpe=0.410 refine_bpe=0.119 hit=0.578 new_kb_per_block=729.370
+llama3.1-8b wiki 5 done in 118.0 s, peak GPU memory 21.1 GiB
