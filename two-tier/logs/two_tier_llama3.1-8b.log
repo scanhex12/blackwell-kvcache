@@ -35,3 +35,16 @@ llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.008
 llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0206 top10=+0.1958 store_bpe=0.470 gpu_bpe=0.410 refine_bpe=0.061 hit=0.385 new_kb_per_block=408.988
 llama3.1-8b wiki 5 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0134 top10=+0.1429 store_bpe=0.529 gpu_bpe=0.410 refine_bpe=0.119 hit=0.578 new_kb_per_block=729.370
 llama3.1-8b wiki 5 done in 118.0 s, peak GPU memory 21.1 GiB
+llama3.1-8b wiki 6 kvtc     {'budget': 0.35} dNLL all=+0.0770 top10=+0.5613 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b wiki 6 kvtc     {'budget': 0.5} dNLL all=+0.0610 top10=+0.4172 store_bpe=0.442 gpu_bpe=0.442
+llama3.1-8b wiki 6 kvtc     {'budget': 0.75} dNLL all=+0.0416 top10=+0.2520 store_bpe=0.662 gpu_bpe=0.662
+llama3.1-8b wiki 6 base     {'budget': 0.25} dNLL all=+0.0201 top10=+0.1915 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.052
+llama3.1-8b wiki 6 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0074 top10=+0.1046 store_bpe=0.476 gpu_bpe=0.293 refine_bpe=0.183 hit=0.645 new_kb_per_block=1015.099
+llama3.1-8b wiki 6 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0016 top10=+0.0653 store_bpe=0.663 gpu_bpe=0.293 refine_bpe=0.370 hit=0.810 new_kb_per_block=1482.469
+llama3.1-8b wiki 6 base     {'budget': 0.35} dNLL all=+0.0202 top10=+0.1941 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.052
+llama3.1-8b wiki 6 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0051 top10=+0.0944 store_bpe=0.593 gpu_bpe=0.410 refine_bpe=0.183 hit=0.648 new_kb_per_block=1014.635
+llama3.1-8b wiki 6 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0009 top10=+0.0501 store_bpe=0.779 gpu_bpe=0.410 refine_bpe=0.370 hit=0.811 new_kb_per_block=1471.654
+llama3.1-8b wiki 6 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0115 top10=+0.1347 store_bpe=0.471 gpu_bpe=0.410 refine_bpe=0.061 hit=0.458 new_kb_per_block=382.136
+llama3.1-8b wiki 6 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0084 top10=+0.1116 store_bpe=0.531 gpu_bpe=0.410 refine_bpe=0.121 hit=0.645 new_kb_per_block=667.623
+llama3.1-8b wiki 6 done in 118.0 s, peak GPU memory 21.1 GiB
+llama3.1-8b wiki 7 kvtc     {'budget': 0.35} dNLL all=+0.0342 top10=+0.3898 store_bpe=0.305 gpu_bpe=0.305
