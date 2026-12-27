@@ -73,3 +73,15 @@ llama3.1-8b code 0 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.008
 llama3.1-8b code 0 done in 116.6 s, peak GPU memory 21.1 GiB
 llama3.1-8b code 1 kvtc     {'budget': 0.35} dNLL all=+0.1045 top10=+0.4095 store_bpe=0.305 gpu_bpe=0.305
 llama3.1-8b code 1 kvtc     {'budget': 0.5} dNLL all=+0.0847 top10=+0.3349 store_bpe=0.439 gpu_bpe=0.439
+llama3.1-8b code 1 kvtc     {'budget': 0.75} dNLL all=+0.0649 top10=+0.2699 store_bpe=0.653 gpu_bpe=0.653
+llama3.1-8b code 1 base     {'budget': 0.25} dNLL all=+0.0052 top10=+0.1249 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.072
+llama3.1-8b code 1 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0004 top10=+0.0910 store_bpe=0.482 gpu_bpe=0.293 refine_bpe=0.189 hit=0.404 new_kb_per_block=824.039
+llama3.1-8b code 1 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0065 top10=+0.0584 store_bpe=0.671 gpu_bpe=0.293 refine_bpe=0.379 hit=0.605 new_kb_per_block=1350.173
+llama3.1-8b code 1 base     {'budget': 0.35} dNLL all=+0.0048 top10=+0.1274 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.072
+llama3.1-8b code 1 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0015 top10=+0.0932 store_bpe=0.600 gpu_bpe=0.410 refine_bpe=0.189 hit=0.404 new_kb_per_block=824.666
+llama3.1-8b code 1 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0061 top10=+0.0583 store_bpe=0.789 gpu_bpe=0.410 refine_bpe=0.379 hit=0.605 new_kb_per_block=1345.257
+llama3.1-8b code 1 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0018 top10=+0.1097 store_bpe=0.477 gpu_bpe=0.410 refine_bpe=0.067 hit=0.249 new_kb_per_block=316.639
+llama3.1-8b code 1 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0027 top10=+0.0995 store_bpe=0.540 gpu_bpe=0.410 refine_bpe=0.130 hit=0.405 new_kb_per_block=563.627
+llama3.1-8b code 1 done in 118.4 s, peak GPU memory 21.1 GiB
+llama3.1-8b code 2 kvtc     {'budget': 0.35} dNLL all=+0.0191 top10=+0.0532 store_bpe=0.300 gpu_bpe=0.300
+llama3.1-8b code 2 kvtc     {'budget': 0.5} dNLL all=+0.0088 top10=+0.0485 store_bpe=0.432 gpu_bpe=0.432
