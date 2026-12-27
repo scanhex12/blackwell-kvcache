@@ -1,0 +1,22 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (252725 > 131072). Running this sequence through the model will result in indexing errors
+llama3.1-8b wiki 3 kvtc     {'budget': 0.35} dNLL all=+0.0461 top10=+0.3649 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b wiki 3 kvtc     {'budget': 0.5} dNLL all=+0.0365 top10=+0.2672 store_bpe=0.442 gpu_bpe=0.442
+llama3.1-8b wiki 3 kvtc     {'budget': 0.75} dNLL all=+0.0291 top10=+0.1842 store_bpe=0.662 gpu_bpe=0.662
+llama3.1-8b wiki 3 base     {'budget': 0.25} dNLL all=+0.0224 top10=+0.2554 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.082
+llama3.1-8b wiki 3 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=-0.0040 top10=-0.0069 store_bpe=0.485 gpu_bpe=0.293 refine_bpe=0.193 hit=0.852 new_kb_per_block=1193.654
+llama3.1-8b wiki 3 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0034 top10=-0.0050 store_bpe=0.671 gpu_bpe=0.293 refine_bpe=0.379 hit=0.922 new_kb_per_block=1379.860
+llama3.1-8b wiki 3 base     {'budget': 0.35} dNLL all=+0.0246 top10=+0.2771 store_bpe=0.409 gpu_bpe=0.409 t_base_basis=2.082
+llama3.1-8b wiki 3 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=-0.0007 top10=+0.0027 store_bpe=0.602 gpu_bpe=0.409 refine_bpe=0.193 hit=0.851 new_kb_per_block=1191.945
+llama3.1-8b wiki 3 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0004 top10=+0.0063 store_bpe=0.788 gpu_bpe=0.409 refine_bpe=0.379 hit=0.922 new_kb_per_block=1379.233
+llama3.1-8b wiki 3 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0017 top10=+0.0872 store_bpe=0.478 gpu_bpe=0.409 refine_bpe=0.069 hit=0.590 new_kb_per_block=459.365
+llama3.1-8b wiki 3 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0028 top10=+0.0363 store_bpe=0.544 gpu_bpe=0.409 refine_bpe=0.135 hit=0.851 new_kb_per_block=836.865
+llama3.1-8b wiki 3 done in 123.4 s, peak GPU memory 20.2 GiB
+llama3.1-8b wiki 4 kvtc     {'budget': 0.35} dNLL all=+0.0616 top10=+0.4156 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b wiki 4 kvtc     {'budget': 0.5} dNLL all=+0.0463 top10=+0.2839 store_bpe=0.443 gpu_bpe=0.443
+llama3.1-8b wiki 4 kvtc     {'budget': 0.75} dNLL all=+0.0240 top10=+0.1374 store_bpe=0.664 gpu_bpe=0.664
+llama3.1-8b wiki 4 base     {'budget': 0.25} dNLL all=+0.0392 top10=+0.3490 store_bpe=0.292 gpu_bpe=0.292 t_base_basis=2.056
+llama3.1-8b wiki 4 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=-0.0044 top10=+0.0240 store_bpe=0.479 gpu_bpe=0.292 refine_bpe=0.187 hit=0.672 new_kb_per_block=1037.606
+llama3.1-8b wiki 4 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0071 top10=-0.0133 store_bpe=0.669 gpu_bpe=0.292 refine_bpe=0.376 hit=0.870 new_kb_per_block=1546.835
+llama3.1-8b wiki 4 base     {'budget': 0.35} dNLL all=+0.0403 top10=+0.3580 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.056
+llama3.1-8b wiki 4 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=-0.0017 top10=+0.0401 store_bpe=0.597 gpu_bpe=0.410 refine_bpe=0.187 hit=0.672 new_kb_per_block=1035.910
+llama3.1-8b wiki 4 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=-0.0046 top10=+0.0028 store_bpe=0.786 gpu_bpe=0.410 refine_bpe=0.377 hit=0.870 new_kb_per_block=1548.164
