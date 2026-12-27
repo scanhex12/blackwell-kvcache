@@ -1,0 +1,26 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (252725 > 131072). Running this sequence through the model will result in indexing errors
+llama3.1-8b wiki 1 kvtc     {'budget': 0.35} dNLL all=+0.0744 top10=+0.3875 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b wiki 1 kvtc     {'budget': 0.5} dNLL all=+0.0541 top10=+0.2781 store_bpe=0.443 gpu_bpe=0.443
+llama3.1-8b wiki 1 kvtc     {'budget': 0.75} dNLL all=+0.0270 top10=+0.1200 store_bpe=0.663 gpu_bpe=0.663
+llama3.1-8b wiki 1 base     {'budget': 0.25} dNLL all=+0.0209 top10=+0.1535 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=1.749
+llama3.1-8b wiki 1 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0075 top10=+0.0410 store_bpe=0.477 gpu_bpe=0.293 refine_bpe=0.184 hit=0.751 new_kb_per_block=1137.884
+llama3.1-8b wiki 1 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0069 top10=+0.0335 store_bpe=0.664 gpu_bpe=0.293 refine_bpe=0.371 hit=0.888 new_kb_per_block=1520.425
+llama3.1-8b wiki 1 base     {'budget': 0.35} dNLL all=+0.0212 top10=+0.1653 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=1.749
+llama3.1-8b wiki 1 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0060 top10=+0.0340 store_bpe=0.593 gpu_bpe=0.410 refine_bpe=0.183 hit=0.753 new_kb_per_block=1137.695
+llama3.1-8b wiki 1 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0054 top10=+0.0164 store_bpe=0.781 gpu_bpe=0.410 refine_bpe=0.371 hit=0.888 new_kb_per_block=1515.901
+llama3.1-8b wiki 1 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0114 top10=+0.1111 store_bpe=0.472 gpu_bpe=0.410 refine_bpe=0.062 hit=0.496 new_kb_per_block=409.328
+llama3.1-8b wiki 1 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0075 top10=+0.0648 store_bpe=0.532 gpu_bpe=0.410 refine_bpe=0.122 hit=0.752 new_kb_per_block=754.427
+llama3.1-8b wiki 1 done in 120.7 s, peak GPU memory 20.8 GiB
+Traceback (most recent call last):
+  File "two_tier.py", line 286, in <module>
+    main()
+  File "two_tier.py", line 204, in main
+    kh, vh, bits = kvc.encode_cache(lambda nm: kvc.Basis.saved(Z[nm]), b, X, K, V, c, s, mid)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "kvc.py", line 328, in encode_cache
+    Xh, streams, side = B.encode(X[nm], groups)        # X on the host: moved to the GPU in row chunks
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "kvc.py", line 195, in encode
+    out[i:i + step] = (Yh[i:i + step].to(Vt.dtype) @ Vt).float() + self.mu
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 512.00 MiB. GPU 0 has a total capacity of 22.06 GiB of which 123.44 MiB is free. Including non-PyTorch memory, this process has 21.93 GiB memory in use. Of the allocated memory 21.07 GiB is allocated by PyTorch, and 531.96 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
