@@ -1,0 +1,45 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13233374 > 131072). Running this sequence through the model will result in indexing errors
+llama3.1-8b wiki chunk 0
+llama3.1-8b wiki chunk 1
+llama3.1-8b wiki chunk 2
+llama3.1-8b wiki chunk 3
+llama3.1-8b wiki chunk 4
+llama3.1-8b wiki chunk 5
+llama3.1-8b wiki chunk 6
+llama3.1-8b wiki chunk 7
+llama3.1-8b wiki chunk 8
+llama3.1-8b wiki chunk 9
+llama3.1-8b wiki chunk 10
+llama3.1-8b wiki chunk 11
+llama3.1-8b wiki chunk 12
+llama3.1-8b wiki chunk 13
+llama3.1-8b wiki chunk 14
+llama3.1-8b wiki chunk 15
+llama3.1-8b wiki chunk 16
+llama3.1-8b wiki chunk 17
+llama3.1-8b wiki chunk 18
+llama3.1-8b wiki chunk 19
+llama3.1-8b cxx chunk 0
+llama3.1-8b cxx chunk 1
+llama3.1-8b cxx chunk 2
+llama3.1-8b cxx chunk 3
+llama3.1-8b cxx chunk 4
+llama3.1-8b cxx chunk 5
+llama3.1-8b cxx chunk 6
+llama3.1-8b cxx chunk 7
+llama3.1-8b cxx chunk 8
+llama3.1-8b cxx chunk 9
+llama3.1-8b cxx chunk 10
+llama3.1-8b cxx chunk 11
+llama3.1-8b cxx chunk 12
+llama3.1-8b cxx chunk 13
+llama3.1-8b cxx chunk 14
+llama3.1-8b cxx chunk 15
+llama3.1-8b cxx chunk 16
+llama3.1-8b cxx chunk 17
+llama3.1-8b cxx chunk 18
+llama3.1-8b cxx chunk 19
+llama3.1-8b wiki k: {'energy_kept': 0.9909570217132568, 'rows': 10240, 'p': 32768, 'seconds': 41.56077289581299}
+llama3.1-8b wiki v: {'energy_kept': 0.9709033370018005, 'rows': 10240, 'p': 32768, 'seconds': 42.011767625808716}
+llama3.1-8b cxx k: {'energy_kept': 0.9970049858093262, 'rows': 10240, 'p': 32768, 'seconds': 41.707990884780884}
+llama3.1-8b cxx v: {'energy_kept': 0.9895250797271729, 'rows': 10240, 'p': 32768, 'seconds': 41.94310808181763}
