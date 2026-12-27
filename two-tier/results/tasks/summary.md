@@ -6,3 +6,17 @@ CR (as in KVTC): 16 bits over the measured bits per element of the sinks and the
 112..127 tokens is counted in neither); for the two-tier cache CR is of all it stores, and "GPU CR" of what stays on
 the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference where they exist.
 
+## llama3.1-8b-base {#llama31-8b-base}
+
+| Method | LITM | RULER-VT 8K | GSM8K | QASPER | MMLU | CR | GPU CR | Hit | Fetched, KB per token |
+|---|---|---|---|---|---|---|---|---|---|
+| vanilla (fp16) | 99.4 (n=500) |  |  |  |  |  |  |  |  |
+
+Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
+
+| | LITM | RULER-VT 8K | GSM8K | QASPER | MMLU |
+|---|---|---|---|---|---|
+| vanilla | 99.4 | 99.8 | 56.8 | 40.4 | 60.5 |
+| kvtc16x | 99.3 | 99.1 | 56.9 | 40.7 | 60.1 |
+| kvtc64x | 90.2 | 95.9 | 57.2 | 37.8 | 60.7 |
+
