@@ -1,0 +1,20 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (252725 > 131072). Running this sequence through the model will result in indexing errors
+llama3.1-8b wiki 0 kvtc     {'budget': 0.35} dNLL all=+0.1247 top10=+0.8213 store_bpe=0.306 gpu_bpe=0.306
+llama3.1-8b wiki 0 kvtc     {'budget': 0.5} dNLL all=+0.0902 top10=+0.5687 store_bpe=0.443 gpu_bpe=0.443
+llama3.1-8b wiki 0 kvtc     {'budget': 0.75} dNLL all=+0.0520 top10=+0.3003 store_bpe=0.664 gpu_bpe=0.664
+llama3.1-8b wiki 0 base     {'budget': 0.25} dNLL all=+0.0608 top10=+0.3449 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=1.753
+llama3.1-8b wiki 0 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0255 top10=+0.1404 store_bpe=0.480 gpu_bpe=0.293 refine_bpe=0.186 hit=0.617 new_kb_per_block=1101.980
+llama3.1-8b wiki 0 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0014 top10=+0.0165 store_bpe=0.668 gpu_bpe=0.293 refine_bpe=0.375 hit=0.871 new_kb_per_block=1740.981
+Traceback (most recent call last):
+  File "two_tier.py", line 287, in <module>
+    main()
+  File "two_tier.py", line 226, in main
+    kb, vb, bits = kvc.encode_cache(lambda nm: A[nm], bud, X, K, V, c, s, mid)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "kvc.py", line 313, in encode_cache
+    Xh, streams, side = B.encode(X[nm].to(DEV, non_blocking=True), groups)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "kvc.py", line 180, in encode
+    out[i:i + step] = (Yh[i:i + step].to(Vt.dtype) @ Vt).float() + self.mu
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 512.00 MiB. GPU 0 has a total capacity of 22.06 GiB of which 421.44 MiB is free. Including non-PyTorch memory, this process has 21.64 GiB memory in use. Of the allocated memory 20.83 GiB is allocated by PyTorch, and 484.51 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
