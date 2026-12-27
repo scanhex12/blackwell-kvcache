@@ -1,0 +1,4 @@
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+{"task": "gsm8k_cot", "method": "kvtc:0.5", "metrics": {"name": "gsm8k_cot", "alias": "gsm8k_cot", "sample_len": 2, "exact_match,strict-match": 1.0, "exact_match_stderr,strict-match": "N/A", "exact_match,flexible-extract": 1.0, "exact_match_stderr,flexible-extract": "N/A"}, "size": {"bpe": 0.5416854203113017, "gpu_bpe": 0.5416854203113017, "cr": 29.537438889909467, "gpu_cr": 29.537438889909467}}

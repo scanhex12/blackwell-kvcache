@@ -1,0 +1,22 @@
+The cache for model files in Transformers v4.22.0 has been updated. Migrating your old cache. This is a one-time only operation. You can interrupt this and resume the migration later on by calling `transformers.utils.move_cache()`.
+Traceback (most recent call last):
+  File "baselines/kivi_run.py", line 119, in <module>
+    main()
+  File "baselines/kivi_run.py", line 66, in main
+    model = LlamaForCausalLM_KIVI.from_pretrained(repo, config=config, low_cpu_mem_usage=True,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/venv-kivi/lib/python3.12/site-packages/transformers/modeling_utils.py", line 3775, in from_pretrained
+    model = cls(config, *model_args, **model_kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/KIVI/models/llama_kivi.py", line 790, in __init__
+    self.model = LlamaModel_KIVI(config)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/KIVI/models/llama_kivi.py", line 652, in __init__
+    self.layers = nn.ModuleList([LlamaDecoderLayer_KIVI(config) for _ in range(config.num_hidden_layers)])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/KIVI/models/llama_kivi.py", line 569, in __init__
+    LlamaAttention_KIVI(config=config)
+  File "baselines/KIVI/models/llama_kivi.py", line 38, in __init__
+    assert getattr(config, "use_flash", False), "currently KIVI is only available for flash-attn. Please add ```config.use_flash = True```"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: currently KIVI is only available for flash-attn. Please add ```config.use_flash = True```

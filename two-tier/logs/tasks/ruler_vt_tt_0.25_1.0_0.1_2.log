@@ -1,0 +1,43 @@
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 293 | Noises: 5
+Max length 500 | Current length 401 | Noises: 10
+Max length 500 | Current length 516 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 779 | Noises: 10
+Max length 8192 | Current length 1010 | Noises: 20
+Max length 8192 | Current length 1254 | Noises: 30
+Max length 8192 | Current length 1493 | Noises: 40
+Max length 8192 | Current length 1738 | Noises: 50
+Max length 8192 | Current length 1976 | Noises: 60
+Max length 8192 | Current length 2216 | Noises: 70
+Max length 8192 | Current length 2459 | Noises: 80
+Max length 8192 | Current length 2695 | Noises: 90
+Max length 8192 | Current length 2933 | Noises: 100
+Max length 8192 | Current length 3172 | Noises: 110
+Max length 8192 | Current length 3413 | Noises: 120
+Max length 8192 | Current length 3650 | Noises: 130
+Max length 8192 | Current length 3895 | Noises: 140
+Max length 8192 | Current length 4136 | Noises: 150
+Max length 8192 | Current length 4373 | Noises: 160
+Max length 8192 | Current length 4613 | Noises: 170
+Max length 8192 | Current length 4853 | Noises: 180
+Max length 8192 | Current length 5095 | Noises: 190
+Max length 8192 | Current length 5330 | Noises: 200
+Max length 8192 | Current length 5578 | Noises: 210
+Max length 8192 | Current length 5813 | Noises: 220
+Max length 8192 | Current length 6050 | Noises: 230
+Max length 8192 | Current length 6293 | Noises: 240
+Max length 8192 | Current length 6534 | Noises: 250
+Max length 8192 | Current length 6773 | Noises: 260
+Max length 8192 | Current length 7016 | Noises: 270
+Max length 8192 | Current length 7256 | Noises: 280
+Max length 8192 | Current length 7493 | Noises: 290
+Max length 8192 | Current length 7731 | Noises: 300
+Max length 8192 | Current length 7975 | Noises: 310
+Max length 8192 | Current length 8213 | Noises: 320
+Num noises: 310
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+{"task": "ruler_vt", "method": "tt:0.25:1.0:0.1", "metrics": {"name": "ruler_vt", "alias": "ruler_vt", "sample_len": 2, "4096,none": -1, "4096_stderr,none": "N/A", "8192,none": 1.0, "8192_stderr,none": "N/A"}, "size": {"bpe": 0.4573677776416589, "gpu_bpe": 0.23437232561847296, "cr": 34.98278799285193, "gpu_cr": 68.26744564563428, "hit": 0.7327586206896551, "fetched_kb_per_step": 999.6769766971983}}

@@ -1,0 +1,2 @@
+{"key": "2e88cb72b0d50c968e95a37818893023d06e00d6", "text": "  Pivoting, pivoting$_{\\rm m}$", "stats": {"bits": 2014248960.0, "gpu_bits": 2014248960.0, "elems": 671416320, "prompt_tokens": 10360, "compressed_tokens": 10245, "seconds": 4.6036927700042725}}
+{"key": "eb0e54b9c322f7fceef28983963958f9d46174c1", "text": "  Europarl and MultiUN", "stats": {"bits": 2730491904.0, "gpu_bits": 2730491904.0, "elems": 910163968, "prompt_tokens": 14009, "compressed_tokens": 13888, "seconds": 4.866111993789673}}

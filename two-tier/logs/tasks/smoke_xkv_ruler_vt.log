@@ -1,0 +1,114 @@
+2026-12-27 13:58:32.959 +00:00 | INFO     | xKV.patch:enable_xKV_patch:55 - Enabling xKV patch for model: ['LlamaForCausalLM']
+baselines/venv-xkv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:631: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+baselines/venv-xkv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:636: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+done: 2 requests in 158 s
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 301 | Noises: 5
+Max length 500 | Current length 399 | Noises: 10
+Max length 500 | Current length 514 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 770 | Noises: 10
+Max length 8192 | Current length 1008 | Noises: 20
+Max length 8192 | Current length 1253 | Noises: 30
+Max length 8192 | Current length 1489 | Noises: 40
+Max length 8192 | Current length 1738 | Noises: 50
+Max length 8192 | Current length 1969 | Noises: 60
+Max length 8192 | Current length 2211 | Noises: 70
+Max length 8192 | Current length 2454 | Noises: 80
+Max length 8192 | Current length 2693 | Noises: 90
+Max length 8192 | Current length 2931 | Noises: 100
+Max length 8192 | Current length 3170 | Noises: 110
+Max length 8192 | Current length 3413 | Noises: 120
+Max length 8192 | Current length 3653 | Noises: 130
+Max length 8192 | Current length 3893 | Noises: 140
+Max length 8192 | Current length 4133 | Noises: 150
+Max length 8192 | Current length 4372 | Noises: 160
+Max length 8192 | Current length 4611 | Noises: 170
+Max length 8192 | Current length 4851 | Noises: 180
+Max length 8192 | Current length 5092 | Noises: 190
+Max length 8192 | Current length 5338 | Noises: 200
+Max length 8192 | Current length 5578 | Noises: 210
+Max length 8192 | Current length 5817 | Noises: 220
+Max length 8192 | Current length 6051 | Noises: 230
+Max length 8192 | Current length 6296 | Noises: 240
+Max length 8192 | Current length 6530 | Noises: 250
+Max length 8192 | Current length 6773 | Noises: 260
+Max length 8192 | Current length 7012 | Noises: 270
+Max length 8192 | Current length 7254 | Noises: 280
+Max length 8192 | Current length 7492 | Noises: 290
+Max length 8192 | Current length 7735 | Noises: 300
+Max length 8192 | Current length 7972 | Noises: 310
+Max length 8192 | Current length 8211 | Noises: 320
+Num noises: 310
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 297 | Noises: 5
+Max length 500 | Current length 399 | Noises: 10
+Max length 500 | Current length 517 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 772 | Noises: 10
+Max length 8192 | Current length 1015 | Noises: 20
+Max length 8192 | Current length 1256 | Noises: 30
+Max length 8192 | Current length 1494 | Noises: 40
+Max length 8192 | Current length 1734 | Noises: 50
+Max length 8192 | Current length 1976 | Noises: 60
+Max length 8192 | Current length 2216 | Noises: 70
+Max length 8192 | Current length 2456 | Noises: 80
+Max length 8192 | Current length 2696 | Noises: 90
+Max length 8192 | Current length 2940 | Noises: 100
+Max length 8192 | Current length 3181 | Noises: 110
+Max length 8192 | Current length 3421 | Noises: 120
+Max length 8192 | Current length 3656 | Noises: 130
+Max length 8192 | Current length 3896 | Noises: 140
+Max length 8192 | Current length 4129 | Noises: 150
+Max length 8192 | Current length 4372 | Noises: 160
+Max length 8192 | Current length 4614 | Noises: 170
+Max length 8192 | Current length 4853 | Noises: 180
+Max length 8192 | Current length 5093 | Noises: 190
+Max length 8192 | Current length 5331 | Noises: 200
+Max length 8192 | Current length 5575 | Noises: 210
+Max length 8192 | Current length 5815 | Noises: 220
+Max length 8192 | Current length 6053 | Noises: 230
+Max length 8192 | Current length 6293 | Noises: 240
+Max length 8192 | Current length 6535 | Noises: 250
+Max length 8192 | Current length 6776 | Noises: 260
+Max length 8192 | Current length 7017 | Noises: 270
+Max length 8192 | Current length 7252 | Noises: 280
+Max length 8192 | Current length 7495 | Noises: 290
+Max length 8192 | Current length 7733 | Noises: 300
+Max length 8192 | Current length 7973 | Noises: 310
+Max length 8192 | Current length 8219 | Noises: 320
+Num noises: 310
+Traceback (most recent call last):
+  File "run_tasks.py", line 309, in <module>
+    main()
+  File "run_tasks.py", line 287, in main
+    metrics, keys = run_lm_eval(runner, spec, args.limit, args.model)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "run_tasks.py", line 234, in run_lm_eval
+    out = simple_evaluate(model=Wrapped(), tasks=task_arg, num_fewshot=spec['fewshot'],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "lm_eval/utils.py", line 580, in _wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "lm_eval/evaluator.py", line 363, in simple_evaluate
+    results = evaluate(
+              ^^^^^^^^^
+  File "lm_eval/utils.py", line 580, in _wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "lm_eval/evaluator.py", line 600, in evaluate
+    resps = getattr(lm, reqtype)(cloned_reqs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "run_tasks.py", line 190, in generate_until
+    res.append(runner.generate(ctx, until, mx, doc=r.doc_id))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "run_tasks.py", line 105, in generate
+    raise KeyError(f'no generation for request {k} in {self.path}')
+KeyError: 'no generation for request e56e3febcaab6f15aecdd6dd8eee01aa87520b33 in results/tasks/llama3.1-8b-base/ruler_vt/xkv.jsonl'

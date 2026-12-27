@@ -1,0 +1,6 @@
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+200 of 984 documents with at most 16384 tokens: results/tasks/llama3.1-8b-base/qasper/docs.json; dump again for their requests
+1078 requests in results/tasks/llama3.1-8b-base/qasper/prompts.jsonl

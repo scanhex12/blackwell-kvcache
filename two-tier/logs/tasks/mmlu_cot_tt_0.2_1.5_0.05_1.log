@@ -1,0 +1,9 @@
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 261 s
+20 requests, 439 s
+30 requests, 611 s
+40 requests, 785 s
+50 requests, 969 s
+{"task": "mmlu_cot", "method": "tt:0.2:1.5:0.05", "metrics": {"alias": "mmlu (flan style, fewshot cot)", "name": "mmlu_flan_cot_fewshot", "sample_len": 57, "exact_match,get-answer": 0.7543859649122807, "exact_match_stderr,get-answer": "N/A", "sample_count": {"exact_match,get-answer": 57}}, "size": {"bpe": 0.36722063259022625, "gpu_bpe": 0.30839619027376086, "cr": 43.57053656583088, "gpu_cr": 51.881315348924794, "hit": 0.15987729779411763, "fetched_kb_per_step": 13.398023897058824}}

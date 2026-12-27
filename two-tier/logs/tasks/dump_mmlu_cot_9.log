@@ -1,0 +1,3 @@
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+513 requests in results/tasks/llama3.1-8b-base/mmlu_cot/prompts.jsonl

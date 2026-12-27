@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "baselines/kivi_run.py", line 125, in <module>
+    main()
+  File "baselines/kivi_run.py", line 74, in main
+    tok = AutoTokenizer.from_pretrained(repo)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/venv-kivi/lib/python3.12/site-packages/transformers/models/auto/tokenization_auto.py", line 896, in from_pretrained
+    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/venv-kivi/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2291, in from_pretrained
+    return cls._from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/venv-kivi/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2525, in _from_pretrained
+    tokenizer = cls(*init_inputs, **init_kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "baselines/venv-kivi/lib/python3.12/site-packages/transformers/tokenization_utils_fast.py", line 115, in __init__
+    fast_tokenizer = TokenizerFast.from_file(fast_tokenizer_file)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: data did not match any variant of untagged enum ModelWrapper at line 1251003 column 3
