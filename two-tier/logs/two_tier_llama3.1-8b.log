@@ -122,3 +122,16 @@ llama3.1-8b code 4 done in 114.4 s, peak GPU memory 21.1 GiB
 llama3.1-8b code 5 kvtc     {'budget': 0.35} dNLL all=+0.1069 top10=+0.5231 store_bpe=0.304 gpu_bpe=0.304
 llama3.1-8b code 5 kvtc     {'budget': 0.5} dNLL all=+0.0779 top10=+0.3631 store_bpe=0.438 gpu_bpe=0.438
 llama3.1-8b code 5 kvtc     {'budget': 0.75} dNLL all=+0.0523 top10=+0.2476 store_bpe=0.651 gpu_bpe=0.651
+llama3.1-8b code 5 base     {'budget': 0.25} dNLL all=+0.0086 top10=+0.1651 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.049
+llama3.1-8b code 5 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0030 top10=+0.1292 store_bpe=0.480 gpu_bpe=0.293 refine_bpe=0.187 hit=0.409 new_kb_per_block=777.613
+llama3.1-8b code 5 two_tier {'base': 0.25, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0052 top10=+0.1149 store_bpe=0.669 gpu_bpe=0.293 refine_bpe=0.376 hit=0.608 new_kb_per_block=1283.128
+llama3.1-8b code 5 base     {'budget': 0.35} dNLL all=+0.0089 top10=+0.1728 store_bpe=0.410 gpu_bpe=0.410 t_base_basis=2.049
+llama3.1-8b code 5 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.1} dNLL all=+0.0050 top10=+0.1442 store_bpe=0.597 gpu_bpe=0.410 refine_bpe=0.187 hit=0.409 new_kb_per_block=776.214
+llama3.1-8b code 5 two_tier {'base': 0.35, 'eps': 1.0, 'S': 0.2} dNLL all=+0.0024 top10=+0.1202 store_bpe=0.786 gpu_bpe=0.410 refine_bpe=0.376 hit=0.608 new_kb_per_block=1284.087
+llama3.1-8b code 5 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.05} dNLL all=+0.0069 top10=+0.1482 store_bpe=0.474 gpu_bpe=0.410 refine_bpe=0.064 hit=0.243 new_kb_per_block=279.779
+llama3.1-8b code 5 two_tier {'base': 0.35, 'eps': 1.5, 'S': 0.1} dNLL all=+0.0071 top10=+0.1291 store_bpe=0.537 gpu_bpe=0.410 refine_bpe=0.127 hit=0.408 new_kb_per_block=520.381
+llama3.1-8b code 5 done in 117.2 s, peak GPU memory 21.1 GiB
+llama3.1-8b code 6 kvtc     {'budget': 0.35} dNLL all=+0.1024 top10=+0.3279 store_bpe=0.305 gpu_bpe=0.305
+llama3.1-8b code 6 kvtc     {'budget': 0.5} dNLL all=+0.0602 top10=+0.2111 store_bpe=0.438 gpu_bpe=0.438
+llama3.1-8b code 6 kvtc     {'budget': 0.75} dNLL all=+0.0355 top10=+0.1274 store_bpe=0.652 gpu_bpe=0.652
+llama3.1-8b code 6 base     {'budget': 0.25} dNLL all=+0.0473 top10=+0.2398 store_bpe=0.293 gpu_bpe=0.293 t_base_basis=2.054
