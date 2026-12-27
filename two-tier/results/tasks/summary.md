@@ -12,7 +12,7 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 |---|---|---|---|---|---|---|---|---|---|
 | vanilla (fp16) | 99.4 (n=500) | 99.9 (n=500) |  |  |  |  |  |  |  |
 | KVTC 0.25 (ours, reimpl.) | 86.6 (n=500) |  |  |  |  | 71.9 |  |  |  |
-| KVTC 0.5 (ours, reimpl.) | 98.8 (n=500) |  |  |  |  | 37.0 |  |  |  |
+| KVTC 0.5 (ours, reimpl.) | 98.8 (n=500) | 99.6 (n=500) |  |  |  | 37.0/53.5 |  |  |  |
 | KVTC 1.0 (ours, reimpl.) | 99.4 (n=500) | 99.8 (n=500) |  |  |  | 18.8/26.5 |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
