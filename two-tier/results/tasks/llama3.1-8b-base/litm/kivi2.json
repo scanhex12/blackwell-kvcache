@@ -1,0 +1,47 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "litm",
+ "method": "replay:kivi2",
+ "params": {
+  "kind": "replay:kivi2"
+ },
+ "limit": 0,
+ "requests": 500,
+ "metrics": {
+  "exact_match": 84.2,
+  "by_gold_position_quintile": {
+   "0": 88.07339449541284,
+   "1": 76.92307692307692,
+   "2": 79.41176470588235,
+   "3": 83.9622641509434,
+   "4": 92.3913043478261
+  }
+ },
+ "size": {
+  "bpe": 3.0,
+  "gpu_bpe": 3.0,
+  "cr": 5.333333333333333,
+  "gpu_cr": 5.333333333333333
+ },
+ "totals": {
+  "bits": 482084192256.0,
+  "gpu_bits": 482084192256.0,
+  "elems": 160694730752.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 0.0,
+  "prompt_tokens": 2503552.0,
+  "compressed_tokens": 2452007.0,
+  "seconds": 1437.190169095993
+ },
+ "seconds": 0.25884556770324707,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
