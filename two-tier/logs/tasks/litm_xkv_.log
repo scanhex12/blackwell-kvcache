@@ -1,0 +1,57 @@
+2026-12-28 10:01:00.265 +00:00 | INFO     | xKV.patch:enable_xKV_patch:55 - Enabling xKV patch for model: ['LlamaForCausalLM']
+baselines/venv-xkv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:631: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+baselines/venv-xkv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:636: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+10/498 requests, 217 s
+20/498 requests, 434 s
+30/498 requests, 650 s
+40/498 requests, 868 s
+50/498 requests, 1085 s
+60/498 requests, 1301 s
+70/498 requests, 1518 s
+80/498 requests, 1735 s
+90/498 requests, 1952 s
+100/498 requests, 2168 s
+110/498 requests, 2385 s
+120/498 requests, 2602 s
+130/498 requests, 2819 s
+140/498 requests, 3036 s
+150/498 requests, 3252 s
+160/498 requests, 3469 s
+170/498 requests, 3685 s
+180/498 requests, 3902 s
+190/498 requests, 4119 s
+200/498 requests, 4335 s
+210/498 requests, 4552 s
+220/498 requests, 4769 s
+230/498 requests, 4985 s
+240/498 requests, 5201 s
+250/498 requests, 5417 s
+260/498 requests, 5634 s
+270/498 requests, 5850 s
+280/498 requests, 6067 s
+290/498 requests, 6284 s
+300/498 requests, 6501 s
+310/498 requests, 6718 s
+320/498 requests, 6934 s
+330/498 requests, 7151 s
+340/498 requests, 7368 s
+350/498 requests, 7585 s
+360/498 requests, 7801 s
+370/498 requests, 8018 s
+380/498 requests, 8235 s
+390/498 requests, 8451 s
+400/498 requests, 8668 s
+410/498 requests, 8884 s
+420/498 requests, 9100 s
+430/498 requests, 9317 s
+440/498 requests, 9534 s
+450/498 requests, 9750 s
+460/498 requests, 9967 s
+470/498 requests, 10184 s
+480/498 requests, 10400 s
+490/498 requests, 10616 s
+done: 498 requests in 10790 s
+{"task": "litm", "method": "replay:xkv", "metrics": {"exact_match": 99.2, "by_gold_position_quintile": {"0": 99.08256880733946, "1": 98.9010989010989, "2": 99.01960784313725, "3": 99.05660377358491, "4": 100.0}}, "size": {"bpe": 4.54509432997597, "gpu_bpe": 4.54509432997597, "cr": 3.520278972974493, "gpu_cr": 3.520278972974493}}

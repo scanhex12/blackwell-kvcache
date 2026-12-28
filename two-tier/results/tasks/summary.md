@@ -18,6 +18,7 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 | two-tier base 0.2, eps 1.5, S 5% | 98.8 (n=500) | 99.7 (n=500) |  |  |  | 50.4/59.2 | 65.0/86.3 | 30%/51% | 201/423 |
 | two-tier base 0.5, eps 1.0, S 30% | 99.4 (n=500) | 99.8 (n=500) |  |  |  | 14.1/15.9 | 29.1/29.9 | 76%/93% | 955/1444 |
 | KIVI 2-bit (official code) | 84.2 (n=500) |  |  |  |  | 5.3 |  |  |  |
+| xKV-4, ranks 512/768 (official code) | 99.2 (n=500) |  |  |  |  | 3.5 |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
 
