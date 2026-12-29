@@ -27,6 +27,7 @@ from xKV.patch import KVCompress   # noqa: E402
 import xKV.customized_cache.fake_layer_merge_dynamic_cache as _flm   # noqa: E402
 
 _authors_fake_svd = _flm.fake_svd
+GRAM_CHUNK = 2048
 
 
 def gram_fake_svd(tensor, rank, apply_hadamard_transform=False, quantizer=None):
@@ -37,9 +38,18 @@ def gram_fake_svd(tensor, rank, apply_hadamard_transform=False, quantizer=None):
     assert not apply_hadamard_transform and quantizer is None
     bs, nh, sl, hd = tensor.shape
     X = tensor.transpose(1, 2).reshape(bs, sl, nh * hd)
-    _, V = torch.linalg.eigh((X.transpose(1, 2) @ X).double())
+    # in chunks of tokens: at 16K tokens (QASPER) the whole-sequence temporaries do not fit next to the model
+    G = torch.zeros(bs, nh * hd, nh * hd, dtype=torch.float64, device=X.device)
+    for a in range(0, sl, GRAM_CHUNK):
+        x = X[:, a:a + GRAM_CHUNK]
+        G += (x.transpose(1, 2).float() @ x.float()).double()
+    _, V = torch.linalg.eigh(G)
+    del G
     V = V.flip(-1)[:, :, :rank].to(X.dtype)
-    return ((X @ V) @ V.transpose(1, 2)).view(bs, sl, nh, hd).transpose(1, 2)
+    out = torch.empty_like(X)
+    for a in range(0, sl, GRAM_CHUNK):
+        out[:, a:a + GRAM_CHUNK] = (X[:, a:a + GRAM_CHUNK] @ V) @ V.transpose(1, 2)
+    return out.view(bs, sl, nh, hd).transpose(1, 2)
 
 REPOS = {'llama3.1-8b-base': 'unsloth/Meta-Llama-3.1-8B', 'llama3.1-8b': 'unsloth/Meta-Llama-3.1-8B-Instruct'}
 
