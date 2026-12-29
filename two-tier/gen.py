@@ -34,6 +34,7 @@ C_EVERY, W_MIN = 16, 112
 RESIDENT_MAX = 6144     # tokens of a request up to which the KVTC bases stay on the GPU
 F_SEL = 0.05
 PREFILL_CHUNK = 4096
+SEL_FP16 = False         # the page selection in fp16 (bench_speed.py --sel-fp16); fp32 for the task runs so far
 STATE = {}
 
 
@@ -235,7 +236,8 @@ class Engine:
         self.st['gpu_bits'] += bits + basis_bits
         self.st['elems'] += 2 * n * p
         self.tt = dict(a=a, b=b, npg=npg, layers=layers, hidx=hidx,
-                       unit=torch.from_numpy(unit).to(kvc.DEV).float(), prev={})
+                       unit=torch.from_numpy(unit).to(kvc.DEV).double(), prev={},
+                       gst=torch.zeros(3, dtype=torch.float64, device=kvc.DEV))
         self.sel = True
 
     def select(self, l, fk, fv):
@@ -247,20 +249,27 @@ class Engine:
         H, D = self.H, self.D
         Hq, nq = q.shape[1], q.shape[2]
         rep = Hq // H
-        sc = (q[0].float().view(H, rep, nq, D) @ fk[0].float().transpose(-1, -2).unsqueeze(1)) / math.sqrt(D)
-        pr = torch.softmax(sc, -1)[..., a:b].sum((1, 2)).view(H, npg, PAGE).sum(-1)
+        if SEL_FP16:
+            # the scores in fp16 straight from the cache (the query scaled first), the softmax in fp32
+            # [H, rep * nq, D] @ [H, D, P]: a batch per kv head, without broadcasting (which copies the keys rep times)
+            sc = torch.bmm(q[0].reshape(H, rep * nq, D) * (1 / math.sqrt(D)), fk[0].transpose(-1, -2))
+            pr = torch.softmax(sc, -1, dtype=torch.float32)[..., a:b].sum(1).view(H, npg, PAGE).sum(-1)
+        else:
+            sc = (q[0].float().view(H, rep, nq, D) @ fk[0].float().transpose(-1, -2).unsqueeze(1)) / math.sqrt(D)
+            pr = torch.softmax(sc, -1)[..., a:b].sum((1, 2)).view(H, npg, PAGE).sum(-1)
         pm = torch.zeros(H, npg, dtype=torch.bool, device=kvc.DEV)
         pm.scatter_(1, pr.topk(max(1, int(F_SEL * npg)), 1).indices, True)
         stored = rec['mask']
         prev = t['prev'].get(l)
         new = pm & stored if prev is None else pm & stored & ~prev
-        self.st['fetched_bytes'] += float((t['unit'][l] * new).sum())
-        self.st['sel_pages'] += int(pm.sum())
-        self.st['hit_pages'] += int((pm & stored).sum())
+        # the counters stay on the GPU (read once per request in _stats): no wait for the GPU in a decode step
+        g = t['gst']
+        g[0] += (t['unit'][l] * new).sum()
+        g[1] += pm.sum()
+        g[2] += (pm & stored).sum()
         t['prev'][l] = pm
+        # the swap of the stored pages, unconditionally (comparing with the previous selection is a wait for the GPU)
         cur = pm.gather(1, rec['idx'])                                  # [H, kS]: the stored pages selected now
-        if torch.equal(cur, rec['cur']):
-            return
         rec['cur'] = cur
         c4 = cur[..., None, None]
         fk[0][t['hidx'], rec['pos']] = torch.where(c4, rec['kr'], rec['kb']).to(fk.dtype)
@@ -268,6 +277,11 @@ class Engine:
 
     def _release(self):
         self.sel = False
+        if getattr(self, 'tt', None) is not None:
+            fb, sp, hp = self.tt['gst'].tolist()
+            self.st['fetched_bytes'] += fb
+            self.st['sel_pages'] += int(sp)
+            self.st['hit_pages'] += int(hp)
         self.tt = None
         self.cur_B = self.cur_G = None
 

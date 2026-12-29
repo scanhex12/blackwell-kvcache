@@ -1,0 +1,39 @@
+{
+ "steps": 128,
+ "pcie_gbps": 25.0,
+ "results": [
+  {
+   "method": "tt:0.2:1.5:0.05",
+   "task": "litm",
+   "prompt_tokens": 4993,
+   "start_s": 10.404194498900324,
+   "step_ms": 46.52198428520933,
+   "step_with_window_compression_ms": 75.34476916771382,
+   "mean_step_ms": 48.32340834036586,
+   "fetched_kb_per_step": 145.759984375,
+   "fetch_ms_at_pcie": 0.005830399375
+  },
+  {
+   "method": "tt:0.2:1.5:0.05",
+   "task": "litm",
+   "prompt_tokens": 5030,
+   "start_s": 6.926656024996191,
+   "step_ms": 46.24623012884209,
+   "step_with_window_compression_ms": 73.9569571451284,
+   "mean_step_ms": 47.97815056735999,
+   "fetched_kb_per_step": 252.024203125,
+   "fetch_ms_at_pcie": 0.010080968125
+  },
+  {
+   "method": "tt:0.2:1.5:0.05",
+   "task": "qasper",
+   "prompt_tokens": 10758,
+   "start_s": 14.221209289040416,
+   "step_ms": 52.23584473133087,
+   "step_with_window_compression_ms": 82.67254859674722,
+   "mean_step_ms": 54.13813872291939,
+   "fetched_kb_per_step": 384.43665625,
+   "fetch_ms_at_pcie": 0.01537746625
+  }
+ ]
+}
