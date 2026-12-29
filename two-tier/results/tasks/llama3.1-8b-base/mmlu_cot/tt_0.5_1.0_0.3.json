@@ -1,0 +1,52 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "mmlu_cot",
+ "method": "tt:0.5:1.0:0.3",
+ "params": {
+  "kind": "tt",
+  "budget": 0.5,
+  "eps": 1.0,
+  "S": 0.3
+ },
+ "limit": 9,
+ "requests": 513,
+ "metrics": {
+  "alias": "mmlu (flan style, fewshot cot)",
+  "name": "mmlu_flan_cot_fewshot",
+  "sample_len": 513,
+  "exact_match,get-answer": 0.621832358674464,
+  "exact_match_stderr,get-answer": "N/A",
+  "sample_count": {
+   "exact_match,get-answer": 513
+  }
+ },
+ "size": {
+  "bpe": 1.0216513856523401,
+  "gpu_bpe": 0.6057217520366497,
+  "cr": 15.660919394519055,
+  "gpu_cr": 26.414768738620282,
+  "hit": 0.6475751872931897,
+  "fetched_kb_per_step": 102.74071204714089
+ },
+ "totals": {
+  "bits": 32471809328.0,
+  "gpu_bits": 19252047728.0,
+  "elems": 31783649280.0,
+  "fetched_bytes": 13712824207.0,
+  "sel_pages": 59107328.0,
+  "hit_pages": 38276439.0,
+  "steps": 130342.0,
+  "prompt_tokens": 416539.0,
+  "compressed_tokens": 482928.0,
+  "seconds": 7814.71871304512
+ },
+ "seconds": 7902.598376989365,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
