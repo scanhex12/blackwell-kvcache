@@ -296,7 +296,10 @@ def main():
         size = dict(bpe=tot['bits'] / tot['elems'], gpu_bpe=tot['gpu_bits'] / tot['elems'],
                     cr=16 * tot['elems'] / tot['bits'], gpu_cr=16 * tot['elems'] / tot['gpu_bits'])
     if tot['sel_pages']:
-        size.update(hit=tot['hit_pages'] / tot['sel_pages'], fetched_kb_per_step=tot['fetched_bytes'] / tot['steps'] / 1024)
+        size.update(hit=tot['hit_pages'] / tot['sel_pages'])
+    if tot['sel_pages'] or tot['fetched_bytes']:
+        # the two-tier cache, and baselines that fetch from host memory (ShadowKV)
+        size.update(fetched_kb_per_step=tot['fetched_bytes'] / tot['steps'] / 1024)
     res = dict(model=args.model, repo=texts.MODELS[args.model], task=args.task, method=args.method, params=m,
                limit=args.limit, requests=len(set(keys)), metrics=metrics, size=size, totals=tot,
                seconds=time.time() - t0, protocol=dict(sink=4, window='112..127', every=gen.C_EVERY, f_sel=gen.F_SEL,

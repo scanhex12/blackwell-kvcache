@@ -11,7 +11,6 @@ with the same stop rules as gen.Engine.generate. Size: 2-bit codes plus an fp16 
 import argparse
 import json
 import os
-import shutil
 import sys
 import time
 
@@ -28,7 +27,8 @@ except ImportError:
     sys.path.insert(0, os.path.join(HERE, 'flash_attn_shim'))
 
 from models.llama_kivi import LlamaForCausalLM_KIVI   # noqa: E402
-from transformers import AutoTokenizer, LlamaConfig, StoppingCriteria   # noqa: E402
+from transformers import LlamaConfig, StoppingCriteria   # noqa: E402
+from legacy_tok import legacy_tokenizer   # noqa: E402
 
 REPOS = {'llama3.1-8b-base': 'unsloth/Meta-Llama-3.1-8B', 'llama3.1-8b': 'unsloth/Meta-Llama-3.1-8B-Instruct'}
 
@@ -51,27 +51,6 @@ class LastPosition(torch.nn.Module):
 
     def forward(self, h):
         return self.head(h[:, -1:])
-
-
-def legacy_tokenizer(repo):
-    """The tokenizer of repo for tokenizers 0.19 (pinned by transformers 4.43.1), which cannot read the merges of a
-    tokenizer.json written by tokenizers >= 0.20 as pairs: a copy with the merges as "a b" strings, the format of
-    0.19, in tok-legacy/. The same ids and text as in the main environment (checked on the prompts of all tasks)."""
-    from huggingface_hub import hf_hub_download
-    d = os.path.join(HERE, 'tok-legacy', repo.replace('/', '--'))
-    if not os.path.exists(os.path.join(d, 'tokenizer.json')):
-        os.makedirs(d, exist_ok=True)
-        for f in ('tokenizer_config.json', 'special_tokens_map.json', 'config.json'):
-            shutil.copy(hf_hub_download(repo, f), os.path.join(d, f))
-        t = json.load(open(hf_hub_download(repo, 'tokenizer.json')))
-        m = t['model']['merges']
-        if m and isinstance(m[0], list):
-            assert all(' ' not in a and ' ' not in b for a, b in m)
-            t['model']['merges'] = [f'{a} {b}' for a, b in m]
-        t['model'].pop('ignore_merges', None)
-        json.dump(t, open(os.path.join(d, 'tokenizer.json.tmp'), 'w'), ensure_ascii=False)
-        os.replace(os.path.join(d, 'tokenizer.json.tmp'), os.path.join(d, 'tokenizer.json'))
-    return AutoTokenizer.from_pretrained(d)
 
 
 def main():

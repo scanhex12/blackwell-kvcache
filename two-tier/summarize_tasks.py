@@ -59,6 +59,10 @@ def label(method):
         return 'KIVI 2-bit (official code)'
     if method == 'replay:xkv':
         return 'xKV-4, ranks 512/768 (official code)'
+    if method == 'replay:shadowkv':
+        return 'ShadowKV (official code)'
+    if method == 'replay:shadowkv_gpu':
+        return 'ShadowKV, GPU-only class (official code)'
     return method
 
 
@@ -101,6 +105,7 @@ def main():
                     gcrs.append(f"{sz['gpu_cr']:.1f}")
                 if 'hit' in sz:
                     hits.append(f"{sz['hit']:.0%}")
+                if 'fetched_kb_per_step' in sz:
                     fet.append(f"{sz['fetched_kb_per_step']:.0f}")
             cells += ['/'.join(crs), '/'.join(gcrs) if gcrs != crs else '', '/'.join(hits), '/'.join(fet)]
             out.append('| ' + ' | '.join(cells) + ' |')

@@ -2,7 +2,7 @@
 # The task evaluations of README.md (section "Tasks"), one job after another on one GPU. Every job resumes from its
 # .jsonl, so the script can be stopped and started again. Each line of a queue file is a job:
 #   <task> <method> [limit]         our methods, run_tasks.py (vanilla, kvtc:<b>, tt:<b>:<eps>:<S>)
-#   <task> kivi2 | xkv              a baseline with the authors' code (baselines/), then scored by run_tasks.py
+#   <task> kivi2 | xkv | shadowkv   a baseline with the authors' code (baselines/), then scored by run_tasks.py
 #   calibrate                       the shared basis of the model (calibrate.py --cal wiki)
 #   dump <task> [limit]             the requests of a task for the baselines (prompts.jsonl)
 # Usage: ./run_tasks.sh queue.txt      (default: the queue below)
@@ -91,6 +91,10 @@ run_job() {
         xkv)
             baselines/venv-xkv/bin/python baselines/xkv_run.py --model "$MODEL" --task "$a" &&
             $PY run_tasks.py --model "$MODEL" --task "$a" --method replay:xkv ${c:+--limit $c} ;;
+        shadowkv)
+            # prompts of at most 4096 tokens (GSM8K, MMLU) run with the exact cache: ShadowKV compresses only longer ones
+            baselines/venv-shadowkv/bin/python baselines/shadowkv_run.py --model "$MODEL" --task "$a" &&
+            $PY run_tasks.py --model "$MODEL" --task "$a" --method replay:shadowkv ${c:+--limit $c} ;;
         xkv-fullsvd)
             # a check of gram_fake_svd: the first c requests with the authors' full SVD (xkv_fullsvd.jsonl)
             baselines/venv-xkv/bin/python baselines/xkv_run.py --model "$MODEL" --task "$a" --svd full ${c:+--limit $c} ;;

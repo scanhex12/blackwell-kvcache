@@ -2,6 +2,7 @@ bases/
 __pycache__/
 baselines/KIVI
 baselines/xKV
+baselines/ShadowKV
 baselines/venv-*
 results/tasks/*/*/prompts.jsonl
 baselines/tok-legacy
