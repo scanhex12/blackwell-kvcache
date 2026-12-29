@@ -1,0 +1,105 @@
+{
+ "steps": 128,
+ "pcie_gbps": 25.0,
+ "results": [
+  {
+   "method": "vanilla",
+   "task": "litm",
+   "prompt_tokens": 4993,
+   "start_s": 1.7272490886971354,
+   "step_ms": 41.63041072752094,
+   "step_with_window_compression_ms": null,
+   "mean_step_ms": 41.63041072752094,
+   "fetched_kb_per_step": 0.0,
+   "fetch_ms_at_pcie": 0.0
+  },
+  {
+   "method": "vanilla",
+   "task": "litm",
+   "prompt_tokens": 5030,
+   "start_s": 1.4544795854017138,
+   "step_ms": 41.11300139629748,
+   "step_with_window_compression_ms": null,
+   "mean_step_ms": 41.11300139629748,
+   "fetched_kb_per_step": 0.0,
+   "fetch_ms_at_pcie": 0.0
+  },
+  {
+   "method": "vanilla",
+   "task": "qasper",
+   "prompt_tokens": 10758,
+   "start_s": 3.9181764577515423,
+   "step_ms": 45.8291516333702,
+   "step_with_window_compression_ms": null,
+   "mean_step_ms": 45.8291516333702,
+   "fetched_kb_per_step": 0.0,
+   "fetch_ms_at_pcie": 0.0
+  },
+  {
+   "method": "kvtc:0.25",
+   "task": "litm",
+   "prompt_tokens": 4993,
+   "start_s": 5.936999857891351,
+   "step_ms": 41.10747833813851,
+   "step_with_window_compression_ms": 75.82949136849493,
+   "mean_step_ms": 43.27760415253579,
+   "fetched_kb_per_step": 0.0,
+   "fetch_ms_at_pcie": 0.0
+  },
+  {
+   "method": "kvtc:0.25",
+   "task": "litm",
+   "prompt_tokens": 5030,
+   "start_s": 2.842257761862129,
+   "step_ms": 41.13999364587168,
+   "step_with_window_compression_ms": 73.6766480258666,
+   "mean_step_ms": 43.17353454462136,
+   "fetched_kb_per_step": 0.0,
+   "fetch_ms_at_pcie": 0.0
+  },
+  {
+   "method": "kvtc:0.25",
+   "task": "qasper",
+   "prompt_tokens": 10758,
+   "start_s": 10.408725682646036,
+   "step_ms": 45.872584222039826,
+   "step_with_window_compression_ms": 77.98438152531162,
+   "mean_step_ms": 47.879571553494316,
+   "fetched_kb_per_step": 0.0,
+   "fetch_ms_at_pcie": 0.0
+  },
+  {
+   "method": "tt:0.2:1.5:0.05",
+   "task": "litm",
+   "prompt_tokens": 4993,
+   "start_s": 6.760569103062153,
+   "step_ms": 74.11813404954349,
+   "step_with_window_compression_ms": 102.44924615835771,
+   "mean_step_ms": 75.88882855634438,
+   "fetched_kb_per_step": 152.2825078125,
+   "fetch_ms_at_pcie": 0.0060913003125
+  },
+  {
+   "method": "tt:0.2:1.5:0.05",
+   "task": "litm",
+   "prompt_tokens": 5030,
+   "start_s": 6.46341516636312,
+   "step_ms": 74.33113374669726,
+   "step_with_window_compression_ms": 101.95547551847994,
+   "mean_step_ms": 76.05765510743367,
+   "fetched_kb_per_step": 252.216078125,
+   "fetch_ms_at_pcie": 0.010088643125
+  },
+  {
+   "method": "tt:0.2:1.5:0.05",
+   "task": "qasper",
+   "prompt_tokens": 10758,
+   "start_s": 12.04322454193607,
+   "step_ms": 106.07692167783777,
+   "step_with_window_compression_ms": 138.0837869946845,
+   "mean_step_ms": 108.07735076014069,
+   "fetched_kb_per_step": 416.394125,
+   "fetch_ms_at_pcie": 0.016655765
+  }
+ ]
+}
