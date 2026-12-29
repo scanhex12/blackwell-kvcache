@@ -34,7 +34,7 @@ C_EVERY, W_MIN = 16, 112
 RESIDENT_MAX = 6144     # tokens of a request up to which the KVTC bases stay on the GPU
 F_SEL = 0.05
 PREFILL_CHUNK = 4096
-SEL_FP16 = False         # the page selection in fp16 (bench_speed.py --sel-fp16); fp32 for the task runs so far
+SEL_FP16 = True          # the page selection in fp16 with bmm per kv head; False: fp32 (LITM, RULER-VT, GSM8K, QASPER up to 2026-12-29)
 STATE = {}
 
 

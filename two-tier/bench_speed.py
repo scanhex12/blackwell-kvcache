@@ -33,11 +33,11 @@ def main():
     ap.add_argument('--prompts', nargs='+', default=['litm:2', 'qasper:1'], help='<task>:<count> of prompts.jsonl')
     ap.add_argument('--steps', type=int, default=128)
     ap.add_argument('--pcie', type=float, default=25.0, help='host-to-GPU GB/s for the estimate of the fetch time')
-    ap.add_argument('--sel-fp16', action='store_true', help='gen.SEL_FP16: the page selection in fp16')
+    ap.add_argument('--sel-fp32', action='store_true', help='the page selection in fp32 (gen.SEL_FP16 = False)')
     ap.add_argument('--out', default=os.path.join(HERE, 'results', 'speed.json'))
     args = ap.parse_args()
 
-    gen.SEL_FP16 = args.sel_fp16
+    gen.SEL_FP16 = not args.sel_fp32
     gen.RESIDENT_MAX = 1 << 30      # the KVTC bases stay on the GPU: no per-window reload of 1.3 GiB from the host
     tok, model = texts.load_model(args.model)
     Z = torch.load(os.path.join(HERE, 'bases', args.model, 'wiki.pt'))
