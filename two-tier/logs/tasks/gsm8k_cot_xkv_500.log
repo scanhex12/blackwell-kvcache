@@ -1,0 +1,60 @@
+2026-12-29 00:05:30.812 +00:00 | INFO     | xKV.patch:enable_xKV_patch:55 - Enabling xKV patch for model: ['LlamaForCausalLM']
+baselines/venv-xkv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:631: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+baselines/venv-xkv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:636: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+10/500 requests, 225 s
+20/500 requests, 496 s
+30/500 requests, 758 s
+40/500 requests, 1021 s
+50/500 requests, 1245 s
+60/500 requests, 1464 s
+70/500 requests, 1679 s
+80/500 requests, 1906 s
+90/500 requests, 2124 s
+100/500 requests, 2344 s
+110/500 requests, 2562 s
+120/500 requests, 2783 s
+130/500 requests, 3007 s
+140/500 requests, 3227 s
+150/500 requests, 3490 s
+160/500 requests, 3719 s
+170/500 requests, 3943 s
+180/500 requests, 4170 s
+190/500 requests, 4444 s
+200/500 requests, 4663 s
+210/500 requests, 4892 s
+220/500 requests, 5154 s
+230/500 requests, 5378 s
+240/500 requests, 5595 s
+250/500 requests, 5824 s
+260/500 requests, 6048 s
+270/500 requests, 6269 s
+280/500 requests, 6498 s
+290/500 requests, 6722 s
+300/500 requests, 6945 s
+310/500 requests, 7164 s
+320/500 requests, 7391 s
+330/500 requests, 7620 s
+340/500 requests, 7849 s
+350/500 requests, 8071 s
+360/500 requests, 8295 s
+370/500 requests, 8520 s
+380/500 requests, 8740 s
+390/500 requests, 8958 s
+400/500 requests, 9178 s
+410/500 requests, 9407 s
+420/500 requests, 9630 s
+430/500 requests, 9856 s
+440/500 requests, 10083 s
+450/500 requests, 10309 s
+460/500 requests, 10531 s
+470/500 requests, 10756 s
+480/500 requests, 10979 s
+490/500 requests, 11194 s
+500/500 requests, 11411 s
+done: 500 requests in 11411 s
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+{"task": "gsm8k_cot", "method": "replay:xkv", "metrics": {"name": "gsm8k_cot", "alias": "gsm8k_cot", "sample_len": 500, "exact_match,strict-match": 0.562, "exact_match_stderr,strict-match": "N/A", "exact_match,flexible-extract": 0.596, "exact_match_stderr,flexible-extract": "N/A"}, "size": {"bpe": 16.801436288777282, "gpu_bpe": 16.801436288777282, "cr": 0.9522995370751361, "gpu_cr": 0.9522995370751361}}
