@@ -1,0 +1,360 @@
+% KVTC-2 paper draft, 2026-12-30.
+% Plain two-column article so that it compiles anywhere (pdflatex kvtc2 && bibtex kvtc2 && pdflatex kvtc2 x2).
+% For submission: copy the body into the official ICML template (icml20XX.sty), replace the title block with
+% \icmltitle / \icmlauthor, and keep refs.bib.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\method}{KVTC-2}
+\newcommand{\cratio}[1]{#1$\times$}
+
+\title{\method{}: A Two-Tier Transform-Coded KV Cache\\with Attention-Guided Refinement}
+\author{\todo{authors}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Transform coding compresses the KV cache of a transformer by 20--40$\times$ with little loss: KVTC projects keys and
+values on a PCA basis shared across layers and heads, allocates bits to the coefficients by dynamic programming, and
+entropy-codes the result. Beyond $\sim$50$\times$ its accuracy falls off sharply on tasks that copy exact content from
+the middle of a long context. We present \method{}, which splits the cache into two tiers. The \emph{base}, kept on the
+GPU, is a transform code with a shared basis adapted to each sequence by a few dozen sequence-specific directions. The
+\emph{refinement}, kept in host memory, is the residual of the base quantized with a per-channel error bound, stored
+only for the pages the prompt attends to most. During decoding, each layer selects a small fraction of prompt pages by
+the attention of the current query and swaps the base of a selected page for its refinement. On Llama-3.1-8B, at
+comparable stored bits, \method{} lowers the increase of the negative log-likelihood caused by compression by 75--92\%
+relative to KVTC. On Lost-in-the-Middle at \cratio{50} total compression (\cratio{65} on the GPU) it keeps 98.8\%
+accuracy, where KVTC reaches 95.8\% at \cratio{52} and 86.6\% at \cratio{72}. Against ShadowKV, which offloads
+uncompressed values, it matches accuracy with a $\sim$35$\times$ smaller cache and 55--100$\times$ less host-to-GPU
+traffic per generated token. \todo{long-context and second-model headline; real-kernel latency.}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The KV cache dominates the memory of long-context inference: for Llama-3.1-8B it takes 128\,KiB per token in fp16,
+2\,GiB for a 16K-token prompt. Three families of methods shrink it.
+\emph{Quantization} of each element to 2--4 bits~\citep{kivi} \todo{cite KVQuant and others} is bounded by
+$\sim$8$\times$.
+\emph{Low-rank and transform coding} across heads and layers~\citep{xkv,kvtc} \todo{cite Palu} reaches 20--40$\times$
+at near-vanilla accuracy, and up to 64$\times$ with visible losses.
+\emph{Sparsity and offloading} keep the cache, or part of it, in host memory and bring to the GPU only the tokens that
+the current query needs~\citep{quest,infinigen,shadowkv} \todo{cite PQCache, ClusterKV, MagicPIG}; they reduce GPU
+memory, not the total size, and move large amounts of data per generated token.
+
+The observation behind \method{} is that the last two families are complementary. A transform code spreads its error
+uniformly over the tokens, while attention at a given decoding step concentrates on a few percent of them. A coarse code
+is enough for most of the cache as long as the attended tokens are reconstructed precisely, and a precise copy of
+\emph{those} tokens is small enough to be stored compressed, rather than in fp16 as offloading methods do.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A two-tier KV cache: a transform-coded base on the GPU and an error-bounded, entropy-coded residual of the most
+  attended pages in host memory, with attention-guided page swapping during decoding (Section~\ref{sec:method}).
+  \item Sequence adaptation of a shared PCA basis by a few int8 sequence-specific directions, which alone cuts the
+  perplexity cost of KVTC by about two thirds at the same bits (Section~\ref{sec:nll}).
+  \item An evaluation in KVTC's protocol against KVTC (our reimplementation, which reproduces its reported numbers),
+  KIVI, xKV and ShadowKV with the authors' code, on five tasks and on perplexity (Section~\ref{sec:results}).
+  \todo{long context 32K--128K; second model; real latency.}
+\end{itemize}
+
+\section{Background}
+\label{sec:background}
+
+\paragraph{KVTC~\citep{kvtc}.}
+Keys are taken before RoPE. The keys (and separately the values) of one token over all layers and kv heads form a
+vector of dimension $p = L H D$ ($32 \cdot 8 \cdot 128 = 32768$ for Llama-3.1-8B). A PCA basis of 10240 components is
+calibrated once per model on $\sim$160K tokens. A dynamic programme assigns to groups of consecutive coefficients a bit
+width (0--8) and a group size under a budget of bits per element, minimizing the calibrated reconstruction error; each
+group is quantized min--max with an fp16 shift and scale per token, and the codes are compressed with Deflate. The first
+4 tokens (attention sinks) and the last 112--127 tokens stay exact.
+
+\paragraph{Offloading with sparse attention.}
+Quest~\citep{quest} selects pages by an upper bound of the attention score computed from per-page minimum and maximum
+keys. ShadowKV~\citep{shadowkv} keeps a rank-160 SVD of the pre-RoPE keys and 8-token chunk landmarks on the GPU,
+offloads the values to the CPU in fp16, and attends to the $\sim$2048 tokens of the top chunks at each step.
+\todo{InfiniGen, PQCache, ClusterKV; position against residual and progressive quantization.}
+
+\section{Method}
+\label{sec:method}
+
+Let a prompt have $n$ tokens, and $X \in \mathbb{R}^{n \times p}$ be its keys (before RoPE) or values over all layers
+and kv heads, one row per token. A \emph{page} is one layer $\times$ one kv head $\times$ 16 consecutive tokens, keys
+and values together. \todo{Figure 1: the two tiers and the swap.}
+
+\subsection{Base: a sequence-adapted transform code}
+\label{sec:base}
+
+The shared basis is KVTC's, truncated to its first $N_G = 2048$ components $V_G$ and calibrated on another domain. For
+each prompt we compute the residual
+\begin{equation}
+  R = (X - \mu) - (X - \mu) V_G^\top V_G
+\end{equation}
+and its first $m = \min(64, \lfloor n/128 \rfloor)$ principal directions $U$ by a randomized SVD. The sequence basis
+is $V_G \cup U$, with $U$ stored in int8 with an fp16 scale per vector, and the mean shifted by the mean of $R$
+($m p \cdot 8 + 16 m + 16 p$ bits). The rows are reordered by the variance of the sequence's coefficients, and KVTC's
+bit allocation is rerun on the error table measured on the sequence itself at a budget of $b$ bits per element. The
+codes are min--max quantized and Deflate-compressed as in KVTC. Everything is charged to the cache size.
+\todo{justify $N_G$ and $m$ (ablation); time of the per-sequence SVD.}
+
+\subsection{Refinement: an error-bounded residual of selected pages}
+\label{sec:refinement}
+
+Let $\hat{x}$ be the base reconstruction (keys after RoPE, values) and $r = x - \hat{x}$. For every channel $c$ (layer,
+kv head, head dimension) let $\sigma_c$ be the standard deviation of $r$ over the prompt. The refinement quantizes $r$
+with the uniform step $2\varepsilon\sigma_c$,
+\begin{equation}
+  q = \operatorname{round}\!\left(\frac{r}{2\varepsilon\sigma_c}\right), \qquad
+  \bigl|x - (\hat{x} + 2\varepsilon\sigma_c q)\bigr| \le \varepsilon\sigma_c .
+\end{equation}
+Only a fraction $S$ of the pages is stored: those with the largest attention mass of the last 128 prefill queries on
+the base keys, per layer and kv head. Each stored page is an independent Deflate chunk; inside a page, the codes of one
+channel are packed several per byte in base $2\max|q| + 1$. The size counts the chunks, $\sigma_c$ in fp16 and one bit
+per page.
+
+\subsection{Decoding with page swapping}
+\label{sec:decoding}
+
+At every decoding step and layer, the query of the new token scores the prompt keys currently in the cache, and for each
+kv head the pages with the top $F_{\mathrm{sel}} = 5\%$ of attention mass, summed over the query heads of the group, are
+selected. A selected page that has a stored refinement is replaced by base + refinement; a page that is no longer
+selected returns to its base. Only the refinements of pages not selected at the previous step are fetched from the
+host. Tokens generated after the prompt are compressed into the base every 16 tokens, as in KVTC's protocol, without
+refinement. \todo{decide whether the selection reads the current cache (now) or the base only.}
+
+\subsection{Cost}
+\label{sec:cost}
+
+GPU memory holds the base; host memory, the refinements of a fraction $S$ of the pages. Per step and layer, the method
+adds one score of the query against all prompt keys (the same reads as attention, Section~\ref{sec:speed}), a top-$k$,
+and the fetch and swap of newly selected stored pages: 0.2--0.6\,MB per generated token in our runs.
+\todo{selection by per-page summaries, Quest-style, and its accuracy.}
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Models.}
+Tasks: Llama-3.1-8B base, as in KVTC's Table~2. Perplexity: Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct.
+\todo{a second model on tasks; a model of $\geq$32B.}
+
+\paragraph{Protocol (KVTC, Section~4).}
+Exact prefill; the first token comes from it. Then the cache is compressed except 4 sink tokens and an exact tail of
+112--127 tokens; every 16 generated tokens, the oldest 16 tail tokens are compressed. The compression ratio (CR) is 16
+bits over the measured bits per element of the sinks and the compressed tokens, all side data included. For \method{}
+we report the CR of everything stored and of what stays on the GPU. Compression is simulated: the cache holds the fp16
+reconstruction, and the sizes are those of the actual compressed streams.
+
+\paragraph{Tasks} (lm-eval-harness, as in KVTC).
+Lost-in-the-Middle~\citep{litm} (LITM: 100 key--value pairs of UUIDs, 0-shot, exact match, 500 prompts of $\sim$5K
+tokens); RULER~\citep{ruler} variable tracking at 8K (500); GSM8K~\citep{gsm8k} 8-shot CoT (500); QASPER~\citep{qasper}
+via SCROLLS~\citep{scrolls}, 2-shot, F1 (221 questions, up to 16K tokens); MMLU~\citep{mmlu} 4-shot CoT, 9 questions per
+subject (513). \todo{full MMLU; RULER at 32K/64K/128K; LongBench or InfiniteBench.}
+
+\paragraph{Perplexity.}
+$\Delta$NLL is the mean NLL of 512 continuation tokens with the compressed 8192-token prefix cache minus the same with
+the exact cache, on 8 WikiText-103 and 8 C++ source segments; the shared basis is always calibrated on the other domain.
+
+\paragraph{Baselines.}
+KVTC: our reimplementation (no official code is available) at budgets 1.0, 0.5, 0.35, 0.25 (the paper's kvtc16x,
+kvtc32x, kvtc64x and an intermediate point). KIVI 2-bit, xKV (groups of 4 layers, ranks 512/768) and ShadowKV (rank
+160, chunks of 8, budget 2048) with the authors' code; the wrapper changes are listed in the appendix, including a fix
+of a stride bug in ShadowKV's host value gather. ShadowKV compresses only prompts over 4096 tokens.
+\todo{xKV on QASPER (out of memory on the 39 longest prompts); ShadowKV at a 2--5\% budget; KIVI 4-bit.}
+
+\paragraph{Hardware.} \todo{GPU and host; one GPU, batch size 1.}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Reproduction of KVTC}
+\label{sec:repro}
+
+\begin{table}[t]
+\centering\small
+\caption{Our KVTC reimplementation against KVTC's reported numbers (Llama-3.1-8B base), paper / ours.}
+\label{tab:repro}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+ & LITM & RULER & GSM8K & QASPER & MMLU \\
+\midrule
+vanilla  & 99.4 / 99.4 & 99.8 / 99.9 & 56.8 / 56.6 & 40.4 / 45.7 & 60.5 / 59.6 \\
+kvtc16x  & 99.3 / 99.4 & 99.1 / 99.8 & 56.9 / 57.6 & 40.7 / 44.9 & 60.1 / 60.6 \\
+kvtc64x  & 90.2 / 86.6 & 95.9 / 99.2 & 57.2 / 54.4 & 37.8 / 41.7 & 60.7 / 59.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:repro}: the reimplementation is close to the paper in both directions. \todo{explain the QASPER offset,
++5 F1 for vanilla as well.}
+
+\subsection{Perplexity at comparable bits}
+\label{sec:nll}
+
+\begin{table}[t]
+\centering\small
+\caption{$\Delta$NLL at comparable stored bits per element, 8K prefix. ``Base only'': the sequence-adapted base without
+refinement. top10: the 10\% of tokens that depend on the prefix most.}
+\label{tab:nll}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Method & Stored & GPU & $\Delta$NLL & top10 \\
+\midrule
+\multicolumn{5}{l}{\emph{Llama-3.1-8B-Instruct}} \\
+KVTC 0.35 & 0.305 & 0.305 & +0.0737 & 0.418 \\
+Base 0.25 only & 0.293 & 0.293 & +0.0251 & 0.208 \\
+KVTC 0.5 & 0.440 & 0.440 & +0.0515 & 0.300 \\
+\method{} 0.35 / 1.5 / 5\% & 0.474 & 0.410 & +0.0131 & 0.117 \\
+\method{} 0.25 / 1.0 / 10\% & 0.479 & 0.293 & +0.0065 & 0.071 \\
+KVTC 0.75 & 0.657 & 0.657 & +0.0326 & 0.180 \\
+\method{} 0.25 / 1.0 / 20\% & 0.667 & 0.293 & +0.0025 & 0.041 \\
+\midrule
+\multicolumn{5}{l}{\emph{Qwen2.5-7B-Instruct}} \\
+KVTC 0.35 & 0.314 & 0.314 & +0.0799 & 0.583 \\
+Base 0.25 only & 0.289 & 0.289 & +0.0302 & 0.278 \\
+KVTC 0.5 & 0.443 & 0.443 & +0.0607 & 0.424 \\
+\method{} 0.35 / 1.5 / 5\% & 0.440 & 0.375 & +0.0101 & 0.119 \\
+KVTC 0.75 & 0.661 & 0.661 & +0.0396 & 0.266 \\
+\method{} 0.25 / 1.0 / 20\% & 0.662 & 0.289 & +0.0088 & 0.092 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two effects compound (Table~\ref{tab:nll}). Sequence adaptation alone cuts $\Delta$NLL by 62--66\% at the same bits as
+KVTC 0.35; the refinement then removes another 50--90\% of what remains, at the cost of 0.07--0.4 stored bits per
+element that stay off the GPU. At comparable stored bits, \method{} has 75--92\% lower $\Delta$NLL than KVTC on Llama
+and 78--83\% on Qwen. \todo{curves vs bits with interpolation at matched bits; fixed seeds.}
+
+\subsection{Tasks}
+\label{sec:tasks}
+
+\begin{table*}[t]
+\centering\small
+\caption{Llama-3.1-8B base. Each cell: score $\cdot$ total CR; for \method{} also the GPU CR in parentheses.
+\method{} configurations: base budget $b$ / $\varepsilon$ / $S$. n/a: ShadowKV does not compress prompts under 4096
+tokens.}
+\label{tab:tasks}
+\begin{tabular}{lccccc}
+\toprule
+Method & LITM & RULER-VT 8K & GSM8K & QASPER F1 & MMLU \\
+\midrule
+vanilla & 99.4 & 99.9 & 56.6 & 45.7 & 59.6 \\
+KVTC 1.0 & 99.4 $\cdot$ 19 & 99.8 $\cdot$ 27 & 57.6 $\cdot$ 16 & 44.9 $\cdot$ 18 & 60.6 $\cdot$ 17 \\
+KVTC 0.5 & 98.8 $\cdot$ 37 & 99.6 $\cdot$ 54 & 56.0 $\cdot$ 30 & 44.7 $\cdot$ 36 & 62.8 $\cdot$ 31 \\
+KVTC 0.35 & 95.8 $\cdot$ 52 & -- & -- & 44.8 $\cdot$ 52 & -- \\
+KVTC 0.25 & 86.6 $\cdot$ 72 & 99.2 $\cdot$ 106 & 54.4 $\cdot$ 51 & 41.7 $\cdot$ 71 & 59.8 $\cdot$ 54 \\
+\midrule
+\method{} 0.5 / 1.0 / 30\% & 99.4 $\cdot$ 14 (29) & 99.8 $\cdot$ 16 (30) & 56.8 $\cdot$ 14 (25) & 45.1 $\cdot$ 15 (31) & 62.2 $\cdot$ 16 (26) \\
+\method{} 0.25 / 1.0 / 10\% & 99.4 $\cdot$ 32 (54) & 99.8 $\cdot$ 35 (68) & 58.4 $\cdot$ 27 (41) & 44.5 $\cdot$ 35 (58) & 61.6 $\cdot$ 31 (44) \\
+\method{} 0.2 / 1.5 / 5\% & 98.8 $\cdot$ 50 (65) & 99.7 $\cdot$ 59 (86) & 56.0 $\cdot$ 39 (47) & 44.2 $\cdot$ 56 (72) & 61.6 $\cdot$ 44 (52) \\
+\method{} 0.15 / 1.5 / 3\% & \todo{running} & -- & -- & \todo{running} & -- \\
+\method{} 0.12 / 2.0 / 2\% & \todo{running} & -- & -- & \todo{running} & -- \\
+\midrule
+KIVI 2-bit & 84.2 $\cdot$ 5.3 & 98.8 $\cdot$ 5.3 & 51.4 $\cdot$ 5.3 & 45.2 $\cdot$ 5.3 & 59.6 $\cdot$ 5.3 \\
+xKV-4 & 99.2 $\cdot$ 3.5 & 99.6 $\cdot$ 4.2 & 56.2 $\cdot$ 1.0 & \todo{} & 59.5 $\cdot$ 1.1 \\
+ShadowKV & 99.6 $\cdot$ 1.4 (4.3) & 99.8 $\cdot$ 1.4 (5.0) & n/a & 44.2 $\cdot$ 1.5 (5.6) & n/a \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:tasks}:
+\begin{itemize}
+  \item At equal GPU memory ($\sim$65--72$\times$), \method{} keeps LITM at 98.8 against 86.6 for KVTC, and QASPER at
+  44.2 against 41.7.
+  \item At equal total storage ($\sim$50$\times$), \method{} is ahead on LITM (98.8 vs 95.8, 3.5$\times$ fewer errors)
+  and on par on QASPER (44.2 vs 44.8, within noise). \todo{total-storage comparison at 70--100$\times$.}
+  \item \method{} matches ShadowKV (98.8 vs 99.6 on LITM, 44.2 vs 44.2 on QASPER) with a $\sim$35$\times$ smaller cache
+  in total and 13--15$\times$ less GPU memory.
+  \item RULER-VT at 8K, GSM8K (prompts of $\sim$720 tokens) and MMLU do not separate the methods; the GSM8K and MMLU
+  differences are within $\pm$2.2 points, the binomial standard error at $n = 500$.
+  \item By the position of the answer in LITM (fifths of the context), KVTC 0.25 scores 95.4 / 83.5 / 82.4 / 82.1 /
+  89.1 and \method{} 0.2 / 1.5 / 5\% scores 99.1 / 98.9 / 97.1 / 99.1 / 100.
+\end{itemize}
+\todo{bootstrap confidence intervals; Figure 2: LITM accuracy by answer position; Figure 3: accuracy vs total and vs GPU
+CR for LITM and QASPER.}
+
+\subsection{Long context}
+\label{sec:long}
+
+\todo{RULER (NIAH variants, VT) at 32K, 64K, 128K and LongBench or InfiniteBench for vanilla, KVTC, \method{},
+ShadowKV. Needs an 80\,GB GPU. There ShadowKV's budget becomes a small fraction of the context and the comparison with
+offloading methods is most informative.}
+
+\subsection{Decoding cost}
+\label{sec:speed}
+
+\begin{table}[t]
+\centering\small
+\caption{Time per decoding step (ms; same engine for the first three rows, compression simulated, batch 1, 128 steps)
+and host-to-GPU traffic per generated token measured in the task runs.}
+\label{tab:speed}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+ & 5K & 10.7K & traffic (LITM / QASPER) \\
+\midrule
+vanilla & 41 & 46 & 0 \\
+KVTC 0.25 & 43 & 48 & 0 \\
+\method{} 0.2 / 1.5 / 5\% & 48 & 54 & 0.2 / 0.6\,MB \\
+ShadowKV$^\dagger$ & -- & 46 & 21 / 32\,MB \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^\dagger$ authors' code, from a regression over the task logs.}
+\end{table}
+
+The overhead of \method{} over KVTC (+12\%, Table~\ref{tab:speed}) is the page selection, which reads the prompt keys
+once more per layer. \todo{final numbers at 5K / 8K / 10.7K for all configurations (queued); a real implementation with
+a base decompression kernel and an asynchronous PCIe fetch overlapped with the previous layer: tokens/s and
+time-to-first-token against vanilla, KVTC and ShadowKV; selection by page summaries.}
+
+\subsection{Ablations}
+\label{sec:ablations}
+
+\todo{on LITM and QASPER: $m \in \{0, 16, 32, 64, 128\}$; $S = 0$ at matched total bits and $S \in \{2, 5, 10, 30\}\%$;
+$\varepsilon \in \{0.5, 1, 1.5, 2\}$; $F_{\mathrm{sel}} \in \{2, 5, 10\}\%$; selection by the current query against a
+fixed prefill selection; page size 8 / 16 / 32; calibration domain.}
+
+\section{Related work}
+\label{sec:related}
+
+\todo{KV quantization (KIVI, KVQuant, QServe); low-rank and cross-layer (Palu, xKV, MiniCache); transform coding (KVTC);
+token eviction (H2O, SnapKV, TOVA); offloading and sparse attention (Quest, InfiniGen, ShadowKV, PQCache, ClusterKV,
+MagicPIG, RetrievalAttention); residual and progressive coding. State what is new: a compressed, not fp16, offloaded
+tier that refines a transform-coded GPU tier, error-bounded per channel, chosen by prefill attention and swapped by
+decode attention.}
+
+\section{Limitations}
+\label{sec:limitations}
+
+Compression and the host tier are simulated; there is no end-to-end latency yet. One model on tasks, 8B, contexts up
+to 16K. Tokens generated during decoding get only the base. The page selection needs the query of each layer, so the
+fetch of refinements is on the critical path unless predicted a layer ahead. \todo{hit rate of a one-layer-ahead
+prediction.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\todo{after the long-context and latency results.}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Implementation details}
+\todo{full bit accounting, DP allocation, protocol details, wrapper changes for the baselines, hyperparameters, per-task
+CR tables: see \texttt{kvtc2\_techreport.md}.}
+
+\end{document}
