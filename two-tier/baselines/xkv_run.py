@@ -43,7 +43,9 @@ def gram_fake_svd(tensor, rank, apply_hadamard_transform=False, quantizer=None):
     for a in range(0, sl, GRAM_CHUNK):
         x = X[:, a:a + GRAM_CHUNK]
         G += (x.transpose(1, 2).float() @ x.float()).double()
-    _, V = torch.linalg.eigh(G)
+    # on the CPU: at 16K tokens (QASPER) the cuSOLVER workspace of a 4096 x 4096 fp64 eigh does not fit next to the model
+    _, V = torch.linalg.eigh(G.cpu())
+    V = V.to(X.device)
     del G
     V = V.flip(-1)[:, :, :rank].to(X.dtype)
     out = torch.empty_like(X)
