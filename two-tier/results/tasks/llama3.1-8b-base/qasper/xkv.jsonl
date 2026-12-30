@@ -178,3 +178,4 @@
 {"key": "3b50380a64d81ce3040c7d33d06050a81d163cb3", "text": "  Stanford CRF model", "stats": {"bits": 2544599040, "gpu_bits": 2544599040, "elems": 749404160, "prompt_tokens": 11435, "compressed_tokens": 11435, "seconds": 23.39082956314087}}
 {"key": "f2e80a4c2a7a287c29d74b62112340a7793348b5", "text": "  10k", "stats": {"bits": 3079208960, "gpu_bits": 3079208960, "elems": 963248128, "prompt_tokens": 14698, "compressed_tokens": 14698, "seconds": 24.675262212753296}}
 {"key": "ee34e45fce701ba6754a788a6290719996226cc0", "ll": -4.9126787185668945, "greedy": false, "stats": {"bits": 2496430080, "gpu_bits": 2496430080, "elems": 730136576, "prompt_tokens": 11141, "compressed_tokens": 11141, "seconds": 23.108936071395874}}
+{"key": "21536dcfd56edc8ae7148e339f7de601c246c75f", "ll": -5.0845537185668945, "greedy": false, "stats": {"bits": 2496430080, "gpu_bits": 2496430080, "elems": 730136576, "prompt_tokens": 11141, "compressed_tokens": 11141, "seconds": 23.416790008544922}}
