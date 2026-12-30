@@ -11,6 +11,7 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 | Method | LITM | RULER-VT 8K | GSM8K | QASPER | MMLU | CR | GPU CR | Hit | Fetched, KB per token |
 |---|---|---|---|---|---|---|---|---|---|
 | vanilla (fp16) | 99.4 (n=500) | 99.9 (n=500) | 56.6 (n=500) | 45.7 (n=221) | 59.6 (n=513) |  |  |  |  |
+| KVTC 0.178 (ours, reimpl.) |  |  | 55.2 (n=500) |  |  | 64.1 |  |  |  |
 | KVTC 0.25 (ours, reimpl.) | 86.6 (n=500) | 99.2 (n=500) | 54.4 (n=500) | 41.7 (n=221) | 59.8 (n=513) | 71.9/106.0/50.9/71.4/54.1 |  |  |  |
 | KVTC 0.279 (ours, reimpl.) |  |  |  | 42.7 (n=221) |  | 64.5 |  |  |  |
 | KVTC 0.283 (ours, reimpl.) | 92.0 (n=500) |  |  |  |  | 64.9 |  |  |  |
