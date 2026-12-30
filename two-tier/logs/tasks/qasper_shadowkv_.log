@@ -1,0 +1,31 @@
+ShadowKV buffers: 2592 -> 2654 tokens
+ShadowKV_CPU | sparse budget 2048 | chunk size 8 |rank 160 | cached 0 | local_chunk 4 | outlier_chunk 48
+221 requests with ShadowKV, 0 of at most 4096 tokens with the exact cache
+10/221 requests, 128 s
+20/221 requests, 276 s
+30/221 requests, 417 s
+40/221 requests, 547 s
+50/221 requests, 681 s
+60/221 requests, 816 s
+70/221 requests, 960 s
+80/221 requests, 1103 s
+90/221 requests, 1246 s
+100/221 requests, 1382 s
+110/221 requests, 1523 s
+120/221 requests, 1659 s
+130/221 requests, 1797 s
+140/221 requests, 1940 s
+150/221 requests, 2084 s
+160/221 requests, 2222 s
+170/221 requests, 2364 s
+180/221 requests, 2500 s
+190/221 requests, 2625 s
+200/221 requests, 2749 s
+210/221 requests, 2881 s
+220/221 requests, 3001 s
+done: 221 requests in 3015 s
+run_tasks.py:208: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+{"task": "qasper", "method": "replay:shadowkv", "metrics": {"name": "scrolls_qasper", "alias": "scrolls_qasper", "sample_len": 200, "f1,none": 44.2443, "f1_stderr,none": "N/A"}, "size": {"bpe": 10.874349958081162, "gpu_bpe": 2.8356660684646133, "cr": 1.4713523163846465, "gpu_cr": 5.642413321489327, "fetched_kb_per_step": 31980.959568733153}}
