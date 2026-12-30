@@ -1,0 +1,29 @@
+ruler_vt   kivi2                  n= 500 decode= 57.4 ms/tok fixed=   2.3 s med_steps=30 med_s=4.0
+ruler_vt   kvtc_0.25              n= 500 decode= 59.0 ms/tok fixed=   4.7 s med_steps=29 med_s=6.4
+gsm8k_cot  kivi2                  n= 500 decode= 60.8 ms/tok fixed=   0.3 s med_steps=74 med_s=4.8
+gsm8k_cot  kvtc_0.25              n= 500 decode= 40.0 ms/tok fixed=   0.4 s med_steps=79 med_s=3.5
+gsm8k_cot  kvtc_0.5               n= 500 decode= 40.7 ms/tok fixed=   0.4 s med_steps=81 med_s=3.7
+gsm8k_cot  kvtc_1.0               n= 500 decode= 41.6 ms/tok fixed=   0.6 s med_steps=80 med_s=3.9
+gsm8k_cot  tt_0.25_1.0_0.1        n= 500 decode= 59.9 ms/tok fixed=   2.6 s med_steps=83 med_s=7.6
+gsm8k_cot  tt_0.2_1.5_0.05        n= 500 decode= 59.5 ms/tok fixed=   2.6 s med_steps=82 med_s=7.5
+gsm8k_cot  tt_0.5_1.0_0.3         n= 500 decode= 60.6 ms/tok fixed=   2.9 s med_steps=82 med_s=7.9
+gsm8k_cot  vanilla                n= 500 decode= 38.0 ms/tok fixed=   0.2 s med_steps=80 med_s=3.2
+gsm8k_cot  xkv                    n= 500 decode= 42.2 ms/tok fixed=  18.8 s med_steps=80 med_s=22.1
+qasper     kivi2                  n= 179 decode= 59.1 ms/tok fixed=   4.2 s med_steps=12 med_s=5.0
+qasper     kvtc_0.25              n= 179 decode= 63.1 ms/tok fixed=  10.0 s med_steps=12 med_s=11.5
+qasper     kvtc_0.35              n= 179 decode= 61.5 ms/tok fixed=  10.2 s med_steps=12 med_s=11.5
+qasper     kvtc_0.5               n= 179 decode= 62.7 ms/tok fixed=  10.4 s med_steps=11 med_s=11.5
+qasper     kvtc_1.0               n= 179 decode= 63.8 ms/tok fixed=  10.8 s med_steps=11 med_s=12.0
+qasper     shadowkv               n= 179 decode= 46.2 ms/tok fixed=  12.8 s med_steps=11 med_s=13.5
+qasper     tt_0.25_1.0_0.1        n= 179 decode=119.6 ms/tok fixed=  14.7 s med_steps=11 med_s=16.8
+qasper     tt_0.2_1.5_0.05        n= 179 decode=119.0 ms/tok fixed=  14.3 s med_steps=11 med_s=16.0
+qasper     tt_0.5_1.0_0.3         n= 179 decode=118.8 ms/tok fixed=  18.2 s med_steps=11 med_s=20.0
+qasper     vanilla                n= 179 decode= 47.1 ms/tok fixed=   5.2 s med_steps=12 med_s=5.9
+qasper     xkv                    n= 179 decode= 83.0 ms/tok fixed=  23.7 s med_steps=11 med_s=24.7
+mmlu_cot   kivi2                  n= 513 decode= 59.6 ms/tok fixed=   0.3 s med_steps=256 med_s=15.5
+mmlu_cot   kvtc_0.25              n= 513 decode= 39.3 ms/tok fixed=   0.5 s med_steps=255 med_s=10.5
+mmlu_cot   kvtc_0.5               n= 513 decode= 40.3 ms/tok fixed=   0.5 s med_steps=255 med_s=10.7
+mmlu_cot   kvtc_1.0               n= 513 decode= 41.2 ms/tok fixed=   0.6 s med_steps=255 med_s=11.1
+mmlu_cot   tt_0.25_1.0_0.1        n= 513 decode= 47.7 ms/tok fixed=   2.8 s med_steps=255 med_s=15.0
+mmlu_cot   tt_0.2_1.5_0.05        n= 513 decode= 49.6 ms/tok fixed=   2.6 s med_steps=255 med_s=15.0
+mmlu_cot   tt_0.5_1.0_0.3         n= 513 decode= 47.9 ms/tok fixed=   3.0 s med_steps=255 med_s=15.1
