@@ -15,6 +15,8 @@ qasper     kvtc_0.35              n= 179 decode= 61.5 ms/tok fixed=  10.2 s med_
 qasper     kvtc_0.5               n= 179 decode= 62.7 ms/tok fixed=  10.4 s med_steps=11 med_s=11.5
 qasper     kvtc_1.0               n= 179 decode= 63.8 ms/tok fixed=  10.8 s med_steps=11 med_s=12.0
 qasper     shadowkv               n= 179 decode= 46.2 ms/tok fixed=  12.8 s med_steps=11 med_s=13.5
+qasper     tt_0.12_2.0_0.02       n= 179 decode= 54.3 ms/tok fixed=  13.4 s med_steps=11 med_s=14.2
+qasper     tt_0.15_1.5_0.03       n= 179 decode= 54.7 ms/tok fixed=  13.9 s med_steps=12 med_s=14.9
 qasper     tt_0.25_1.0_0.1        n= 179 decode=119.6 ms/tok fixed=  14.7 s med_steps=11 med_s=16.8
 qasper     tt_0.2_1.5_0.05        n= 179 decode=119.0 ms/tok fixed=  14.3 s med_steps=11 med_s=16.0
 qasper     tt_0.5_1.0_0.3         n= 179 decode=118.8 ms/tok fixed=  18.2 s med_steps=11 med_s=20.0
