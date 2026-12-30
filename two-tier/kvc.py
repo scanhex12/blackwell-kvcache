@@ -3,11 +3,16 @@ dynamic programming, min-max quantization, the byte layout for Deflate and the N
 
 KVTC (arXiv 2511.01815) is reimplemented from the paper; the authors' code is not public.
   Separately for K and V: RoPE is removed from K, all layers and heads are concatenated into one vector per token
-  (p = L * H * D), PCA from calibration texts of another domain, the coordinates are quantized in aligned groups of
+  (p = L * H * D over the layers with a KV cache, `kv_layers`), PCA from calibration texts of another domain, the coordinates are quantized in aligned groups of
   16/64/256/1024 consecutive coordinates by per-token min-max with an fp16 shift and scale, and the number of bits
   0..8 of each group is chosen by dynamic programming that minimises the reconstruction error on the calibration
   samples under a budget that counts the shift and the scale. The first SINK and the last WIN tokens stay in fp16
   and are not counted in the bits, as in the paper.
+Hybrid models (Qwen3.5: 3 Gated DeltaNet layers per full-attention layer) have a growing KV cache only in their
+  full-attention layers; L counts those (Qwen3.5-9B: p = 8 * 4 * 256 = 8192). The linear-attention layers keep a
+  fixed-size convolution and recurrent state, which is neither compressed nor counted, exactly as the protocol leaves
+  out everything but the K and V of the cache. The shared basis has min(R_MAX, p) components (8192 for Qwen3.5-9B).
+  Partial RoPE (Qwen3.5: the first 64 of 256 dimensions) is removed only from the rotated dimensions; the rest pass.
 A64: the first NG components of the shared basis, plus the mean of the residual of the sequence and its first m
   principal directions (randomized SVD), stored in int8 with an fp16 scale per vector; the error table of the dynamic
   programming is computed on the sequence itself. The bits of the vectors and of the mean are counted.
@@ -25,7 +30,7 @@ BMAX = 8
 R_MAX = 10240                   # components of the shared basis (the paper: 10K)
 NCHUNK = 20                     # calibration chunks of 8192 tokens, about 160K tokens as in the paper
 NKEEP = 2                       # chunks kept as samples for the error table of the dynamic programming
-NG = 2048                       # shared components that A64 keeps
+NG = 2048                       # shared components that A64 keeps (the default; gen.Engine takes it per model)
 CHUNK = 65536                   # Deflate in independent chunks of 64 KiB
 
 _POOL = None
@@ -40,8 +45,24 @@ def pool():
 
 # ------------------------------------------------------------------ RoPE and layout
 
+def kv_layers(config):
+    """Indices of the layers with a KV cache: all of them, or the full-attention layers of a hybrid model (the layers
+    of type `linear_attention` hold a fixed-size state instead). Other layer types are not supported."""
+    cfg = config.get_text_config(decoder=True) if hasattr(config, 'get_text_config') else config
+    types = getattr(cfg, 'layer_types', None)
+    if types is None:
+        return list(range(cfg.num_hidden_layers))
+    types = list(types)[:cfg.num_hidden_layers]
+    bad = set(types) - {'full_attention', 'linear_attention'}
+    if bad:
+        raise ValueError(f'unsupported layer types {sorted(bad)}')
+    return [i for i, t in enumerate(types) if t == 'full_attention']
+
+
 def rotary(model, T):
-    """cos and sin [T, D] of the model's own rotary embedding (with its scaling, e.g. the llama3 one)."""
+    """cos and sin [T, R] of the model's own rotary embedding (with its scaling, e.g. the llama3 one, and the
+    interleaved multimodal sections of Qwen3.5, which coincide for text: all position components are equal). R is the
+    number of rotated dimensions: D, or less with partial RoPE."""
     rot = model.model.rotary_emb
     x = torch.zeros(1, 1, T, 1, device=DEV)
     c, s = rot(x, torch.arange(T, device=DEV)[None])
@@ -54,10 +75,18 @@ def rotate_half(x):
 
 
 def unrope(k, c, s):
+    """The key before RoPE; with partial RoPE (c, s narrower than k) only the first c.shape[-1] dimensions rotate, as
+    in the apply_rotary_pos_emb of Qwen3.5 (rotate_half within them)."""
+    r = c.shape[-1]
+    if r != k.shape[-1]:
+        return torch.cat([unrope(k[..., :r], c, s), k[..., r:]], -1)
     return k * c - rotate_half(k) * s
 
 
 def rope(k, c, s):
+    r = c.shape[-1]
+    if r != k.shape[-1]:
+        return torch.cat([rope(k[..., :r], c, s), k[..., r:]], -1)
     return k * c + rotate_half(k) * s
 
 
@@ -85,13 +114,15 @@ def unflat(Y, shape):   # [T, L*H*D] -> [L, H, T, D]
 
 
 def prefill(model, ids):
-    """K (after RoPE, as the cache holds it) and V of every layer: [L, H, T, D] fp16."""
+    """K (after RoPE, as the cache holds it) and V of every layer with a KV cache (`kv_layers`): [L, H, T, D] in the
+    model's dtype."""
     with torch.no_grad():
         o = model.model(input_ids=ids[None].to(DEV), use_cache=True)
     cache = o.cache if hasattr(o, 'cache') else o.past_key_values
     del o
-    K = torch.stack([cache.layers[i].keys[0] for i in range(len(cache.layers))])
-    V = torch.stack([cache.layers[i].values[0] for i in range(len(cache.layers))])
+    li = kv_layers(model.config)
+    K = torch.stack([cache.layers[i].keys[0] for i in li])
+    V = torch.stack([cache.layers[i].values[0] for i in li])
     del cache
     return K, V
 
@@ -269,9 +300,9 @@ def _chunks(X):
         yield i, X[i:i + ROWS].to(DEV, non_blocking=True).float()
 
 
-def residual_svd(bg, X, m):
-    """The first m principal directions of what the first NG shared components leave of X, centred."""
-    Vg = bg.Vt[:NG]
+def residual_svd(bg, X, m, ng=NG):
+    """The first m principal directions of what the first ng shared components leave of X, centred."""
+    Vg = bg.Vt[:ng]
     R = torch.empty(X.shape, device=DEV)
     for i, x in _chunks(X):
         x = x - bg.mu
@@ -283,10 +314,10 @@ def residual_svd(bg, X, m):
     return Vr[:, :m].T.contiguous()
 
 
-def adapted(bg, X, m, Ua):
-    """A{m}: NG shared components + the first m of Ua in int8, the mean shifted by the residual mean; the error table
+def adapted(bg, X, m, Ua, ng=NG):
+    """A{m}: ng shared components + the first m of Ua in int8, the mean shifted by the residual mean; the error table
     from X itself. Returns the basis and its bits (int8 vectors, fp16 scales, fp16 mean)."""
-    Vg = bg.Vt[:NG]
+    Vg = bg.Vt[:ng]
     n = X.shape[0]
     rs = torch.zeros(X.shape[1], device=DEV, dtype=torch.float64)
     for _, x in _chunks(X):
@@ -375,6 +406,8 @@ def encode_cache(basis_of, budget, X, K, V, c, s, mid):
 def tok_nll(model, ids, K, V, T, chunk=256):
     """NLL of each token of the continuation ids[T:] after the prefix cache K, V (after RoPE) [L, H, T, D]."""
     from transformers import DynamicCache
+    if len(kv_layers(model.config)) != model.config.num_hidden_layers:
+        raise NotImplementedError('tok_nll: a hybrid model needs the states of its linear-attention layers')
     c = DynamicCache(config=model.config)
     for l in range(K.shape[0]):
         c.update(K[l][None].half(), V[l][None].half(), l)

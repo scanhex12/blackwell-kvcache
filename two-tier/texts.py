@@ -19,7 +19,16 @@ MODELS = {
     'llama3.1-8b': os.environ.get('LLAMA_REPO', 'unsloth/Meta-Llama-3.1-8B-Instruct'),
     # The base model, as in the Llama 3.1 8B rows of table 2 of KVTC (the task evaluations, tasks.py).
     'llama3.1-8b-base': os.environ.get('LLAMA_BASE_REPO', 'unsloth/Meta-Llama-3.1-8B'),
+    # A hybrid model: 24 Gated DeltaNet layers and 8 full-attention layers, so p = 8 * 4 * 256 = 8192; no BOS.
+    # The checkpoint is Qwen3_5ForConditionalGeneration: AutoModelForCausalLM loads Qwen3_5ForCausalLM with its text
+    # config and the language-model weights only (the vision tower and the MTP head are not loaded).
+    'qwen3.5-9b-base': 'Qwen/Qwen3.5-9B-Base',
 }
+# The dtype of the weights and of the cache: fp16 unless the model is trained in bf16 and fp16 may overflow.
+DTYPES = {'qwen3.5-9b-base': torch.bfloat16}
+# The shared components of the two-tier base (kvc.NG for the others): 2048 of p = 8192 for Qwen3.5-9B, as for Llama
+# (2048 of 32768); the base budgets of the grid (at most 1.0 bit, i.e. at most p / 16 units of 16 bits) use far fewer.
+NG = {'qwen3.5-9b-base': 2048}
 
 T, C = 8192, 512
 NSEQ = 8
@@ -30,7 +39,8 @@ def load_model(key):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     name = MODELS[key]
     tok = AutoTokenizer.from_pretrained(name)
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16, device_map='cuda', attn_implementation='sdpa').eval()
+    model = AutoModelForCausalLM.from_pretrained(name, dtype=DTYPES.get(key, torch.float16), device_map='cuda',
+                                                 attn_implementation='sdpa').eval()
     return tok, model
 
 

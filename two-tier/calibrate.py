@@ -1,6 +1,9 @@
 """The shared cross-layer bases of KVTC for one model, from the calibration texts of texts.py: bases/<model>/<cal>.pt.
 
     python calibrate.py --model llama3.1-8b
+    python calibrate.py --model qwen3.5-9b-base --cal wiki
+
+For a hybrid model (Qwen3.5) only the full-attention layers have a KV cache, and only they are collected (kvc.prefill).
 
 The keys and values of NCHUNK chunks of 8192 tokens of each calibration domain are kept on the host (RoPE removed
 from the keys, the first SINK tokens left out), then the model is freed and each basis is computed on the GPU.
@@ -19,6 +22,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LENGTH = 8192
 
 
+def collect(model, chunks, log=None):
+    """The rows of the chunks of token ids: {'k': [...], 'v': [...]} of [n, p] fp16 CPU tensors, RoPE removed from the
+    keys, the first SINK tokens of each chunk left out."""
+    kept = {'k': [], 'v': []}
+    c = s = None
+    for i, ids in enumerate(chunks):
+        if c is None or c.shape[0] < ids.numel():
+            c, s = kvc.rotary(model, max(LENGTH, ids.numel()))
+        K, V = kvc.prefill(model, ids)
+        T = ids.numel()
+        kept['k'].append(kvc.flat(kvc.unrope(K.float(), c[:T], s[:T])[:, :, kvc.SINK:]).half().cpu())
+        kept['v'].append(kvc.flat(V[:, :, kvc.SINK:].float()).half().cpu())
+        del K, V
+        torch.cuda.empty_cache()
+        if log:
+            log(i)
+    return kept
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', required=True, choices=sorted(texts.MODELS))
@@ -33,17 +55,10 @@ def main():
 
     t0 = time.time()
     tok, model = texts.load_model(args.model)
-    c, s = kvc.rotary(model, LENGTH)
     kept = {}
     for cal in todo:
-        kept[cal] = {'k': [], 'v': []}
-        for i, ids in enumerate(texts.calibration_chunks(tok, cal, kvc.NCHUNK, LENGTH)):
-            K, V = kvc.prefill(model, ids)
-            kept[cal]['k'].append(kvc.flat(kvc.unrope(K.float(), c, s)[:, :, kvc.SINK:]).half().cpu())
-            kept[cal]['v'].append(kvc.flat(V[:, :, kvc.SINK:].float()).half().cpu())
-            del K, V
-            torch.cuda.empty_cache()
-            print(f'{args.model} {cal} chunk {i}', flush=True)
+        kept[cal] = collect(model, texts.calibration_chunks(tok, cal, kvc.NCHUNK, LENGTH),
+                            lambda i, cal=cal: print(f'{args.model} {cal} chunk {i}', flush=True))
     del model
     torch.cuda.empty_cache()
     t_prefill = time.time() - t0
