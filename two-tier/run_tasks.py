@@ -255,7 +255,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', default='llama3.1-8b-base', choices=sorted(texts.MODELS))
     ap.add_argument('--task', required=True, choices=sorted(TASKS))
-    ap.add_argument('--method', required=True, help='vanilla | kvtc:<b> | tt:<b>:<eps>:<S>')
+    ap.add_argument('--method', required=True, help='vanilla | kvtc:<b> | kvtc2:<b>:<eps>:<S> (all on the GPU) | tt:<b>:<eps>:<S> (refinements in host memory)')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--cal', default='wiki')
     args = ap.parse_args()

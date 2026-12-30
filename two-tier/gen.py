@@ -49,8 +49,10 @@ def parse_method(m):
         return dict(kind='vanilla')
     if f[0] == 'kvtc':
         return dict(kind='kvtc', budget=float(f[1]))
-    if f[0] == 'tt':
-        return dict(kind='tt', budget=float(f[1]), eps=float(f[2]), S=float(f[3]))
+    if f[0] in ('tt', 'kvtc2'):
+        # tt: the two-tier cache (the base on the GPU, the refinements in host memory, swapped in per decode step);
+        # kvtc2: the same encoding with everything on the GPU (the stored pages refined in the cache once)
+        return dict(kind='tt', budget=float(f[1]), eps=float(f[2]), S=float(f[3]), gpu_only=f[0] == 'kvtc2')
     raise ValueError(m)
 
 
@@ -211,6 +213,7 @@ class Engine:
         P = CL[0].keys.shape[2]
         nq = Q.shape[2]
         rep = Q.shape[1] // H
+        gpu_only = self.m.get('gpu_only', False)
         qpos = torch.arange(P - nq, P, device=kvc.DEV)
         causal = torch.arange(P, device=kvc.DEV)[None, :] <= qpos[:, None]
         eps = self.m['eps']
@@ -234,8 +237,12 @@ class Engine:
                 Rr = E.to(kvc.DEV).float() - base
                 sig = Rr.std(1, keepdim=True).clamp_min(1e-6).half().float()
                 q = torch.round(Rr / (2 * eps * sig)).clamp(-32767, 32767)
-                rec[nm + 'b'] = base[hidx, pos].to(self.dt)
-                rec[nm + 'r'] = (base + q * 2 * eps * sig)[hidx, pos].to(self.dt)
+                if gpu_only:
+                    # the refined stored pages go to the cache for good
+                    Cl[0][hidx, pos + a] = (base + q * 2 * eps * sig)[hidx, pos].to(self.dt)
+                else:
+                    rec[nm + 'b'] = base[hidx, pos].to(self.dt)
+                    rec[nm + 'r'] = (base + q * 2 * eps * sig)[hidx, pos].to(self.dt)
                 qs[nm] = page_bytes(q, npg)
                 del Rr, q, base
             for h in range(H):
@@ -243,12 +250,14 @@ class Engine:
                     co = zlib.compressobj(9, zlib.DEFLATED, -15)
                     unit[l, h, g] = len(co.compress(qs['k'][h][g].tobytes() + qs['v'][h][g].tobytes()) + co.flush())
             del qs
-            layers.append(rec)
+            layers.append(None if gpu_only else rec)
         del exact
         st_bits = int(unit.sum()) * 8 + 2 * p * 16 + L * H * npg
         self.st['bits'] += bits + basis_bits + st_bits
-        self.st['gpu_bits'] += bits + basis_bits
+        self.st['gpu_bits'] += bits + basis_bits + (st_bits if gpu_only else 0)
         self.st['elems'] += 2 * n * p
+        if gpu_only:
+            return
         self.tt = dict(a=a, b=b, npg=npg, layers=layers, hidx=hidx,
                        unit=torch.from_numpy(unit).to(kvc.DEV).double(), prev={},
                        gst=torch.zeros(3, dtype=torch.float64, device=kvc.DEV))

@@ -55,6 +55,8 @@ def label(method):
         return f'KVTC {f[1]} (ours, reimpl.)'
     if f[0] == 'tt':
         return f'two-tier base {f[1]}, eps {f[2]}, S {float(f[3]):.0%}'
+    if f[0] == 'kvtc2':
+        return f'KVTC-2 (all on GPU) base {f[1]}, eps {f[2]}, S {float(f[3]):.0%}'
     if method == 'replay:kivi2':
         return 'KIVI 2-bit (official code)'
     if method == 'replay:xkv':
@@ -86,7 +88,7 @@ def main():
         out += ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]
 
         def key(m):
-            order = {'vanilla': 0, 'kvtc': 1, 'tt': 2, 'replay': 3}
+            order = {'vanilla': 0, 'kvtc': 1, 'kvtc2': 2, 'tt': 3, 'replay': 4}
             return order.get(m.split(':')[0], 9), m
         for method in sorted(rows, key=key):
             rs = rows[method]
