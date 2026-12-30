@@ -1,8 +1,8 @@
-2026-12-30 06:21:45.630 +00:00 | INFO     | xKV.patch:enable_xKV_patch:55 - Enabling xKV patch for model: ['LlamaForCausalLM']
+2026-12-30 14:32:37.116 +00:00 | INFO     | xKV.patch:enable_xKV_patch:55 - Enabling xKV patch for model: ['LlamaForCausalLM']
 Traceback (most recent call last):
-  File "baselines/xkv_run.py", line 150, in <module>
+  File "baselines/xkv_run.py", line 152, in <module>
     main()
-  File "baselines/xkv_run.py", line 131, in main
+  File "baselines/xkv_run.py", line 133, in main
     out = model(input_ids=ids, past_key_values=cache, use_cache=True)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
@@ -57,7 +57,7 @@ Traceback (most recent call last):
   File "baselines/xKV/xKV/customized_cache/fake_layer_merge_dynamic_cache.py", line 226, in grouped_layer_merging
     combined_key = fake_svd(
                    ^^^^^^^^^
-  File "baselines/xkv_run.py", line 46, in gram_fake_svd
-    _, V = torch.linalg.eigh(G)
-           ^^^^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 518.00 MiB. GPU 0 has a total capacity of 22.06 GiB of which 473.44 MiB is free. Including non-PyTorch memory, this process has 21.59 GiB memory in use. Of the allocated memory 21.13 GiB is allocated by PyTorch, and 121.51 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+  File "baselines/xkv_run.py", line 45, in gram_fake_svd
+    G += (x.transpose(1, 2).float() @ x.float()).double()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 22.06 GiB of which 131.44 MiB is free. Including non-PyTorch memory, this process has 21.92 GiB memory in use. Of the allocated memory 21.56 GiB is allocated by PyTorch, and 69.49 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
