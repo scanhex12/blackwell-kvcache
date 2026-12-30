@@ -4,7 +4,8 @@ which an interrupted run resumes.
 
     python run_tasks.py --model llama3.1-8b-base --task litm --method kvtc:1.0 [--limit N]
 
-Tasks (as in appendix A of the paper; the base model, no chat template, BOS prepended):
+Tasks (as in appendix A of the paper; the base model, no chat template, BOS prepended where the tokenizer adds one:
+Llama does, Qwen3.5 has no BOS):
   litm       Lost in the Middle key-value retrieval, 0-shot, 100 keys: the data and the prompt of Liu et al. 2024
              (github.com/nelson-liu/lost-in-the-middle, make_kv_retrieval_data.py and kv_retrieval.prompt), 500
              examples with a fixed seed; up to 64 tokens, cut after the first non-empty line; correct when the gold
@@ -277,7 +278,7 @@ def main():
         tok, model = texts.load_model(args.model)
         m = gen.parse_method(args.method)
         Z = None if m['kind'] == 'vanilla' else torch.load(os.path.join(HERE, 'bases', args.model, f'{args.cal}.pt'))
-        eng = gen.Engine(model, tok, m, Z)
+        eng = gen.Engine(model, tok, m, Z, ng=texts.NG.get(args.model))
         del Z
         runner = Runner(eng, tok, os.path.join(d, f'{tag}.jsonl'), spec.get('max_gen'))
     t0 = time.time()

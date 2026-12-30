@@ -18,9 +18,14 @@ Methods (`parse_method`):
 Sizes, per request: `bits` = sinks in fp16 + the codes after Deflate with their side data (+ for tt: the vectors of
 the sequence, the stored pages after Deflate, sigma_c, a bit per page); `elems` = K and V elements of the sinks and
 of the compressed tokens; the exact tail is counted in neither, as in the paper. `gpu_bits` excludes the stored pages.
+
+Hybrid models (Qwen3.5): only the full-attention layers have a KV cache, so L, p = L * H * D and every loop over the
+layers of the cache go over those (`kvc.kv_layers`); the fixed-size states of the linear-attention layers stay exact
+and are counted in neither `bits` nor `elems`. The reconstruction is written in the dtype of the cache (fp16 for
+Llama, bf16 for Qwen3.5).
 """
-import importlib
 import math
+import sys
 import zlib
 
 import numpy as np
@@ -51,9 +56,10 @@ def parse_method(m):
 
 def install_query_hook(model):
     """Every attention layer stores its queries after RoPE in STATE['q']; during a prefill with STATE['capture'] a
-    list, the last 128 of each layer are appended to it."""
-    mt = model.config.model_type
-    mod = importlib.import_module(f'transformers.models.{mt}.modeling_{mt}')
+    list, the last 128 of each layer are appended to it. The function patched is the apply_rotary_pos_emb of the
+    modeling module of the model's class, which only the layers with a KV cache call (not the linear-attention layers
+    of Qwen3.5, nor its vision tower, which has its own); the queries are those after the output gate is split off."""
+    mod = sys.modules[type(model).__module__]
     if getattr(mod, '_kv_hooked', False):
         return
     orig = mod.apply_rotary_pos_emb
@@ -61,7 +67,9 @@ def install_query_hook(model):
     def patched(q, k, cos, sin, *a, **kw):
         qo, ko = orig(q, k, cos, sin, *a, **kw)
         if STATE.get('capture') is not None:
-            STATE['capture'].append(qo[0, :, -128:].half())
+            # fp16 (Llama): the view, as before (.half() was the identity); otherwise a copy, which frees the queries of
+            # the whole chunk
+            STATE['capture'].append(qo[0, :, -128:] if qo.dtype == torch.float16 else qo[0, :, -128:].clone())
         STATE['q'] = qo
         return qo, ko
     mod.apply_rotary_pos_emb = patched
@@ -100,11 +108,16 @@ class SelCache(DynamicCache):
 
 
 class Engine:
-    def __init__(self, model, tok, method, Z=None):
+    def __init__(self, model, tok, method, Z=None, ng=None):
+        """ng: the shared components of the two-tier base (kvc.NG if None)."""
         self.model, self.tok = model, tok
         self.m = parse_method(method) if isinstance(method, str) else method
         cfg = model.config
-        self.L = cfg.num_hidden_layers
+        self.layers = kvc.kv_layers(cfg)              # the layers with a KV cache, in order
+        self.lidx = {g: i for i, g in enumerate(self.layers)}
+        self.L = len(self.layers)
+        self.dt = model.dtype
+        self.ng = ng or kvc.NG
         self.H = cfg.num_key_value_heads
         self.D = getattr(cfg, 'head_dim', None) or cfg.hidden_size // cfg.num_attention_heads
         self.p = self.L * self.H * self.D
@@ -117,7 +130,7 @@ class Engine:
             self.B = {nm: host_basis(Z[nm]) for nm in ('k', 'v')}
             self.G = {nm: self.B[nm].allocate(self.m['budget'] * self.p / 16) for nm in ('k', 'v')}
         elif k == 'tt':
-            self.Zg = {nm: kvc.Basis.saved(Z[nm], kvc.NG) for nm in ('k', 'v')}
+            self.Zg = {nm: kvc.Basis.saved(Z[nm], self.ng) for nm in ('k', 'v')}
         eos = tok.eos_token_id
         self.eos = set(eos if isinstance(eos, list) else [eos])
         ge = getattr(model, 'generation_config', None)
@@ -127,14 +140,14 @@ class Engine:
     # -------------------------------------------------------------- compression
 
     def _rows(self, cache, a, b):
-        """K without RoPE and V of the positions [a, b) of all layers as [b - a, p] fp32 rows in pinned host memory,
-        built layer by layer."""
+        """K without RoPE and V of the positions [a, b) of all layers with a KV cache as [b - a, p] fp32 rows in pinned
+        host memory, built layer by layer."""
         n = b - a
         X = {nm: torch.empty(n, self.L, self.H * self.D).pin_memory() for nm in ('k', 'v')}
-        for l in range(self.L):
-            k = kvc.unrope(cache.layers[l].keys[0, :, a:b].float(), self.c[a:b], self.s[a:b])
+        for l, g in enumerate(self.layers):
+            k = kvc.unrope(cache.layers[g].keys[0, :, a:b].float(), self.c[a:b], self.s[a:b])
             X['k'][:, l] = k.permute(1, 0, 2).reshape(n, -1).cpu()
-            X['v'][:, l] = cache.layers[l].values[0, :, a:b].float().permute(1, 0, 2).reshape(n, -1).cpu()
+            X['v'][:, l] = cache.layers[g].values[0, :, a:b].float().permute(1, 0, 2).reshape(n, -1).cpu()
             del k
         return {nm: x.view(n, self.p) for nm, x in X.items()}
 
@@ -151,12 +164,12 @@ class Engine:
             def emit(i, R, nm=nm):
                 m = R.shape[0]
                 R = kvc.unflat(R, (L, H, m, D))
-                for l in range(L):
+                for l, g in enumerate(self.layers):
                     if nm == 'k':
-                        cache.layers[l].keys[0, :, a + i:a + i + m] = kvc.rope(
-                            R[l], self.c[a + i:a + i + m], self.s[a + i:a + i + m]).half()
+                        cache.layers[g].keys[0, :, a + i:a + i + m] = kvc.rope(
+                            R[l], self.c[a + i:a + i + m], self.s[a + i:a + i + m]).to(self.dt)
                     else:
-                        cache.layers[l].values[0, :, a + i:a + i + m] = R[l].half()
+                        cache.layers[g].values[0, :, a + i:a + i + m] = R[l].to(self.dt)
             _, streams, side = B.encode(X[nm], groups[nm], emit)
             bits += (kvc.deflate_bytes(kvc.packed_codes(streams)) + side) * 8
             del streams, B
@@ -180,13 +193,14 @@ class Engine:
         A, basis_bits = {}, 0
         for nm in ('k', 'v'):
             bg = self.Zg[nm]
-            Ua = kvc.residual_svd(bg, X[nm], m) if m else None
-            A[nm], bb = kvc.adapted(bg, X[nm], m, Ua)
+            Ua = kvc.residual_svd(bg, X[nm], m, self.ng) if m else None
+            A[nm], bb = kvc.adapted(bg, X[nm], m, Ua, self.ng)
             basis_bits += bb
             del Ua
             torch.cuda.empty_cache()
         G = {nm: A[nm].allocate(self.m['budget'] * p / 16) for nm in ('k', 'v')}
-        exact = [(cache.layers[l].keys[0, :, a:b].to('cpu', copy=True), cache.layers[l].values[0, :, a:b].to('cpu', copy=True))
+        CL = [cache.layers[g] for g in self.layers]
+        exact = [(CL[l].keys[0, :, a:b].to('cpu', copy=True), CL[l].values[0, :, a:b].to('cpu', copy=True))
                  for l in range(L)]
         bits = self._encode_write(cache, a, X, A, G)
         del X
@@ -194,7 +208,7 @@ class Engine:
 
         npg = n // PAGE
         kS = max(1, int(round(self.m['S'] * npg)))
-        P = cache.layers[0].keys.shape[2]
+        P = CL[0].keys.shape[2]
         nq = Q.shape[2]
         rep = Q.shape[1] // H
         qpos = torch.arange(P - nq, P, device=kvc.DEV)
@@ -204,7 +218,7 @@ class Engine:
         layers = []
         unit = np.zeros((L, H, npg), dtype=np.int64)
         for l in range(L):
-            keys = cache.layers[l].keys[0].float()
+            keys = CL[l].keys[0].float()
             sc = (Q[l].float() @ keys.repeat_interleave(rep, 0).transpose(-1, -2)) / math.sqrt(D)
             pr = torch.softmax(sc.masked_fill(~causal, float('-inf')), -1).sum(1).view(H, rep, P).sum(1)[:, a:b]
             rank = pr.view(H, npg, PAGE).sum(-1)
@@ -215,13 +229,13 @@ class Engine:
             pos = (idx[..., None] * PAGE + torch.arange(PAGE, device=kvc.DEV))   # [H, kS, PAGE], from a
             rec = dict(idx=idx, mask=mask, pos=pos + a, cur=torch.zeros(H, kS, dtype=torch.bool, device=kvc.DEV))
             qs = {}
-            for nm, E, Cl in (('k', exact[l][0], cache.layers[l].keys), ('v', exact[l][1], cache.layers[l].values)):
+            for nm, E, Cl in (('k', exact[l][0], CL[l].keys), ('v', exact[l][1], CL[l].values)):
                 base = Cl[0, :, a:b].float()
                 Rr = E.to(kvc.DEV).float() - base
                 sig = Rr.std(1, keepdim=True).clamp_min(1e-6).half().float()
                 q = torch.round(Rr / (2 * eps * sig)).clamp(-32767, 32767)
-                rec[nm + 'b'] = base[hidx, pos].half()
-                rec[nm + 'r'] = (base + q * 2 * eps * sig)[hidx, pos].half()
+                rec[nm + 'b'] = base[hidx, pos].to(self.dt)
+                rec[nm + 'r'] = (base + q * 2 * eps * sig)[hidx, pos].to(self.dt)
                 qs[nm] = page_bytes(q, npg)
                 del Rr, q, base
             for h in range(H):
@@ -240,8 +254,10 @@ class Engine:
                        gst=torch.zeros(3, dtype=torch.float64, device=kvc.DEV))
         self.sel = True
 
-    def select(self, l, fk, fv):
-        """The page selection of one decode step at layer l, and the swap of the stored pages that change."""
+    def select(self, layer_idx, fk, fv):
+        """The page selection of one decode step at the model layer layer_idx, and the swap of the stored pages that
+        change."""
+        l = self.lidx[layer_idx]
         t = self.tt
         rec = t['layers'][l]
         a, b, npg = t['a'], t['b'], t['npg']
