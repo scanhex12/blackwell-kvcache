@@ -1,0 +1,52 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "litm",
+ "method": "tt:0.15:1.5:0.03",
+ "params": {
+  "kind": "tt",
+  "budget": 0.15,
+  "eps": 1.5,
+  "S": 0.03
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "exact_match": 95.4,
+  "by_gold_position_quintile": {
+   "0": 96.3302752293578,
+   "1": 93.4065934065934,
+   "2": 93.13725490196079,
+   "3": 96.22641509433963,
+   "4": 97.82608695652173
+  }
+ },
+ "size": {
+  "bpe": 0.2499718126258664,
+  "gpu_bpe": 0.20305358323508227,
+  "cr": 64.00721678146668,
+  "gpu_cr": 78.7969350015175,
+  "hit": 0.21498311508881543,
+  "fetched_kb_per_step": 131.67791271522293
+ },
+ "totals": {
+  "bits": 40221985568.0,
+  "gpu_bits": 32672556992.0,
+  "elems": 160906084352.0,
+  "fetched_bytes": 1604439535.0,
+  "sel_pages": 45685760.0,
+  "hit_pages": 9821667.0,
+  "steps": 11899.0,
+  "prompt_tokens": 2503552.0,
+  "compressed_tokens": 2453232.0,
+  "seconds": 3684.4486124515533
+ },
+ "seconds": 3684.776299715042,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
