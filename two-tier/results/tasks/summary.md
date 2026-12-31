@@ -57,7 +57,7 @@ Several numbers in a cell: per task, in the order of the columns. KVTC, table 2,
 | Method | LITM | RULER-VT 8K | RULER-VT 32K | GSM8K | QASPER | MMLU | CR | GPU CR | Hit | Fetched, KB per token |
 |---|---|---|---|---|---|---|---|---|---|---|
 | vanilla (fp16) | 100.0 (n=500) | 100.0 (n=500) |  |  | 45.4 (n=221) |  |  |  |  |  |
-| KVTC 0.25 (ours, reimpl.) | 67.2 (n=500) | 98.0 (n=500) |  |  |  |  | 72.2/93.2 |  |  |  |
+| KVTC 0.25 (ours, reimpl.) | 67.2 (n=500) | 98.0 (n=500) |  |  | 39.2 (n=221) |  | 72.2/93.2/69.5 |  |  |  |
 | KVTC 0.5 (ours, reimpl.) | 99.6 (n=500) | 99.8 (n=500) |  |  | 46.0 (n=221) |  | 36.9/46.4/35.3 |  |  |  |
 | KVTC 1.0 (ours, reimpl.) | 99.6 (n=500) | 100.0 (n=500) |  |  | 45.2 (n=221) |  | 19.0/23.5/18.1 |  |  |  |
 | KVTC-2 (all on GPU) base 0.25, eps 1.0, S 10% | 94.4 (n=500) | 99.9 (n=500) |  |  |  |  | 33.0/35.0 |  |  |  |
