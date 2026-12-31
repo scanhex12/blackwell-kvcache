@@ -10,7 +10,8 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 
 | Method | LITM | RULER-VT 8K | RULER-VT 32K | GSM8K | QASPER | MMLU | CR | GPU CR | Hit | Fetched, KB per token |
 |---|---|---|---|---|---|---|---|---|---|---|
-| vanilla (fp16) | 99.4 (n=500) | 99.9 (n=500) |  | 56.6 (n=500) | 45.7 (n=221) | 59.6 (n=513) |  |  |  |  |
+| vanilla (fp16) | 99.4 (n=500) | 99.9 (n=500) | 99.7 (n=200) | 56.6 (n=500) | 45.7 (n=221) | 59.6 (n=513) |  |  |  |  |
+| KVTC 0.17 (ours, reimpl.) |  | 98.4 (n=200) |  |  |  |  | 149.2 |  |  |  |
 | KVTC 0.178 (ours, reimpl.) |  |  |  | 55.2 (n=500) |  |  | 64.1 |  |  |  |
 | KVTC 0.198 (ours, reimpl.) |  |  |  |  |  | 58.7 (n=513) | 64.7 |  |  |  |
 | KVTC 0.25 (ours, reimpl.) | 86.6 (n=500) | 99.2 (n=500) |  | 54.4 (n=500) | 41.7 (n=221) | 59.8 (n=513) | 71.9/106.0/50.9/71.4/54.1 |  |  |  |
@@ -38,7 +39,7 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 | KIVI 2-bit (official code) | 84.2 (n=500) | 98.8 (n=500) |  | 51.4 (n=500) | 45.2 (n=221) | 59.6 (n=513) | 5.3/5.3/5.3/5.3/5.3 |  |  |  |
 | ShadowKV (official code) | 99.6 (n=500) | 99.8 (n=500) |  |  | 44.2 (n=221) |  | 1.4/1.4/1.5 | 4.3/5.0/5.6 |  | 21119/29190/31981 |
 | xKV-4, ranks 512/768 (official code) | 99.2 (n=500) | 99.6 (n=500) |  | 56.2 (n=500) | 43.7 (n=221) | 59.5 (n=513) | 3.5/4.2/1.0/4.9/1.1 |  |  |  |
-| kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4 | 94.0 (n=500) | 98.7 (n=500) |  |  | 44.6 (n=221) | 60.8 (n=513) | 80.5/104.0/80.5/59.0 |  |  |  |
+| kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4 | 94.0 (n=500) | 98.7 (n=500) |  | 53.6 (n=500) | 44.6 (n=221) | 60.8 (n=513) | 80.5/104.0/54.3/80.5/59.0 |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
 

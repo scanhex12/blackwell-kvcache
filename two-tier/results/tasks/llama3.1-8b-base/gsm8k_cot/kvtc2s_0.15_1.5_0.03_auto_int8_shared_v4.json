@@ -1,0 +1,55 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "gsm8k_cot",
+ "method": "kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4",
+ "params": {
+  "kind": "tt",
+  "gpu_only": true,
+  "budget": 0.15,
+  "eps": 1.5,
+  "S": 0.03,
+  "short": true,
+  "m": "auto",
+  "mean": "int8",
+  "sigma": "shared",
+  "v": 4
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "name": "gsm8k_cot",
+  "alias": "gsm8k_cot",
+  "sample_len": 500,
+  "exact_match,strict-match": 0.536,
+  "exact_match_stderr,strict-match": "N/A",
+  "exact_match,flexible-extract": 0.602,
+  "exact_match_stderr,flexible-extract": "N/A"
+ },
+ "size": {
+  "bpe": 0.294538364946284,
+  "gpu_bpe": 0.294538364946284,
+  "cr": 54.32229517169343,
+  "gpu_cr": 54.32229517169343
+ },
+ "totals": {
+  "bits": 6826420056.0,
+  "gpu_bits": 6826420056.0,
+  "elems": 23176675328.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 56070.0,
+  "prompt_tokens": 358006.0,
+  "compressed_tokens": 351648.0,
+  "seconds": 5640.514323472977
+ },
+ "seconds": 5655.075790166855,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
