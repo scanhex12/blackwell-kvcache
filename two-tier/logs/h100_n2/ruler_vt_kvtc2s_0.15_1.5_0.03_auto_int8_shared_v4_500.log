@@ -1,0 +1,135 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13233374 > 131072). Running this sequence through the model will result in indexing errors
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 295 | Noises: 5
+Max length 500 | Current length 397 | Noises: 10
+Max length 500 | Current length 519 | Noises: 15
+Num noises: 10
+
+Max length 8192 | Current length 775 | Noises: 10
+Max length 8192 | Current length 1010 | Noises: 20
+Max length 8192 | Current length 1256 | Noises: 30
+Max length 8192 | Current length 1493 | Noises: 40
+Max length 8192 | Current length 1733 | Noises: 50
+Max length 8192 | Current length 1976 | Noises: 60
+Max length 8192 | Current length 2211 | Noises: 70
+Max length 8192 | Current length 2455 | Noises: 80
+Max length 8192 | Current length 2698 | Noises: 90
+Max length 8192 | Current length 2934 | Noises: 100
+Max length 8192 | Current length 3170 | Noises: 110
+Max length 8192 | Current length 3413 | Noises: 120
+Max length 8192 | Current length 3650 | Noises: 130
+Max length 8192 | Current length 3896 | Noises: 140
+Max length 8192 | Current length 4133 | Noises: 150
+Max length 8192 | Current length 4378 | Noises: 160
+Max length 8192 | Current length 4617 | Noises: 170
+Max length 8192 | Current length 4853 | Noises: 180
+Max length 8192 | Current length 5103 | Noises: 190
+Max length 8192 | Current length 5334 | Noises: 200
+Max length 8192 | Current length 5577 | Noises: 210
+Max length 8192 | Current length 5813 | Noises: 220
+Max length 8192 | Current length 6056 | Noises: 230
+Max length 8192 | Current length 6293 | Noises: 240
+Max length 8192 | Current length 6533 | Noises: 250
+Max length 8192 | Current length 6773 | Noises: 260
+Max length 8192 | Current length 7014 | Noises: 270
+Max length 8192 | Current length 7251 | Noises: 280
+Max length 8192 | Current length 7489 | Noises: 290
+Max length 8192 | Current length 7733 | Noises: 300
+Max length 8192 | Current length 7970 | Noises: 310
+Max length 8192 | Current length 8213 | Noises: 320
+Num noises: 310
+
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 297 | Noises: 5
+Max length 500 | Current length 399 | Noises: 10
+Max length 500 | Current length 517 | Noises: 15
+Num noises: 10
+
+Max length 8192 | Current length 772 | Noises: 10
+Max length 8192 | Current length 1015 | Noises: 20
+Max length 8192 | Current length 1256 | Noises: 30
+Max length 8192 | Current length 1494 | Noises: 40
+Max length 8192 | Current length 1734 | Noises: 50
+Max length 8192 | Current length 1976 | Noises: 60
+Max length 8192 | Current length 2216 | Noises: 70
+Max length 8192 | Current length 2456 | Noises: 80
+Max length 8192 | Current length 2696 | Noises: 90
+Max length 8192 | Current length 2940 | Noises: 100
+Max length 8192 | Current length 3181 | Noises: 110
+Max length 8192 | Current length 3421 | Noises: 120
+Max length 8192 | Current length 3656 | Noises: 130
+Max length 8192 | Current length 3896 | Noises: 140
+Max length 8192 | Current length 4129 | Noises: 150
+Max length 8192 | Current length 4372 | Noises: 160
+Max length 8192 | Current length 4614 | Noises: 170
+Max length 8192 | Current length 4853 | Noises: 180
+Max length 8192 | Current length 5093 | Noises: 190
+Max length 8192 | Current length 5331 | Noises: 200
+Max length 8192 | Current length 5575 | Noises: 210
+Max length 8192 | Current length 5815 | Noises: 220
+Max length 8192 | Current length 6053 | Noises: 230
+Max length 8192 | Current length 6293 | Noises: 240
+Max length 8192 | Current length 6535 | Noises: 250
+Max length 8192 | Current length 6776 | Noises: 260
+Max length 8192 | Current length 7017 | Noises: 270
+Max length 8192 | Current length 7252 | Noises: 280
+Max length 8192 | Current length 7495 | Noises: 290
+Max length 8192 | Current length 7733 | Noises: 300
+Max length 8192 | Current length 7973 | Noises: 310
+Max length 8192 | Current length 8219 | Noises: 320
+Num noises: 310
+
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 133 s
+20 requests, 291 s
+30 requests, 446 s
+40 requests, 602 s
+50 requests, 758 s
+60 requests, 913 s
+70 requests, 1064 s
+80 requests, 1217 s
+90 requests, 1373 s
+100 requests, 1529 s
+110 requests, 1684 s
+120 requests, 1841 s
+130 requests, 1998 s
+140 requests, 2154 s
+150 requests, 2313 s
+160 requests, 2471 s
+170 requests, 2628 s
+180 requests, 2785 s
+190 requests, 2944 s
+200 requests, 3103 s
+210 requests, 3256 s
+220 requests, 3415 s
+230 requests, 3573 s
+240 requests, 3732 s
+250 requests, 3885 s
+260 requests, 4041 s
+270 requests, 4199 s
+280 requests, 4353 s
+290 requests, 4511 s
+300 requests, 4680 s
+310 requests, 4835 s
+320 requests, 4992 s
+330 requests, 5149 s
+340 requests, 5308 s
+350 requests, 5464 s
+360 requests, 5622 s
+370 requests, 5779 s
+380 requests, 5936 s
+390 requests, 6095 s
+400 requests, 6254 s
+410 requests, 6411 s
+420 requests, 6568 s
+430 requests, 6725 s
+440 requests, 6880 s
+450 requests, 7037 s
+460 requests, 7194 s
+470 requests, 7334 s
+480 requests, 7479 s
+490 requests, 7627 s
+500 requests, 7777 s
+{"task": "ruler_vt", "method": "kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4", "metrics": {"name": "ruler_vt", "alias": "ruler_vt", "sample_len": 500, "4096,none": -1, "4096_stderr,none": "N/A", "8192,none": 0.9867999999999999, "8192_stderr,none": "N/A"}, "size": {"bpe": 0.15380851989194347, "gpu_bpe": 0.15380851989194347, "cr": 104.0254467778549, "gpu_cr": 104.0254467778549}}
