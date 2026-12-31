@@ -1,0 +1,55 @@
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 114 s
+20 requests, 302 s
+30 requests, 409 s
+40 requests, 550 s
+50 requests, 651 s
+60 requests, 751 s
+70 requests, 849 s
+80 requests, 958 s
+90 requests, 1092 s
+100 requests, 1186 s
+110 requests, 1287 s
+120 requests, 1384 s
+130 requests, 1488 s
+140 requests, 1582 s
+150 requests, 1718 s
+160 requests, 1825 s
+170 requests, 1922 s
+180 requests, 2022 s
+190 requests, 2159 s
+200 requests, 2251 s
+210 requests, 2354 s
+220 requests, 2447 s
+230 requests, 2564 s
+240 requests, 2704 s
+250 requests, 2851 s
+260 requests, 2995 s
+270 requests, 3143 s
+280 requests, 3292 s
+290 requests, 3440 s
+300 requests, 3588 s
+310 requests, 3731 s
+320 requests, 3881 s
+330 requests, 4028 s
+340 requests, 4171 s
+350 requests, 4350 s
+360 requests, 4531 s
+370 requests, 4615 s
+380 requests, 4697 s
+390 requests, 4781 s
+400 requests, 4865 s
+410 requests, 4956 s
+420 requests, 5041 s
+430 requests, 5129 s
+440 requests, 5216 s
+450 requests, 5302 s
+460 requests, 5420 s
+470 requests, 5507 s
+480 requests, 5599 s
+490 requests, 5681 s
+500 requests, 5797 s
+{"task": "gsm8k_cot", "method": "kvtc2:0.15:1.5:0.03", "metrics": {"name": "gsm8k_cot", "alias": "gsm8k_cot", "sample_len": 500, "exact_match,strict-match": 0.554, "exact_match_stderr,strict-match": "N/A", "exact_match,flexible-extract": 0.616, "exact_match_stderr,flexible-extract": "N/A"}, "size": {"bpe": 0.3435795835146338, "gpu_bpe": 0.3435795835146338, "cr": 46.56854122799915, "gpu_cr": 46.56854122799915}}
