@@ -14,6 +14,8 @@ if [ ! -x .venv/bin/python ]; then
     export PATH="$HOME/.local/bin:$PATH"
     uv venv --python 3.12 .venv
     uv pip install --python .venv/bin/python -r requirements.txt
+    # the Gated DeltaNet kernels of Qwen3.5 without their dependencies (they would replace torch)
+    uv pip install --python .venv/bin/python --no-deps flash-linear-attention==0.6.2 fla-core==0.6.2 einops==0.8.2
 fi
 export HF_HOME="${HF_HOME:-$PWD/hf}" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 mkdir -p logs results

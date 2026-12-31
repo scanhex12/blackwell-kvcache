@@ -11,6 +11,7 @@ Llama does, Qwen3.5 has no BOS):
              examples with a fixed seed; up to 64 tokens, cut after the first non-empty line; correct when the gold
              UUID is in the answer, as in their evaluate_kv_responses.py;
   ruler_vt   RULER variable tracking at 8K (the LM Evaluation Harness task `ruler_vt`, 1-shot, 500 samples, 30 tokens);
+  ruler_vt_32k  the same at 32K (needs an 80 GB GPU);
   gsm8k_cot  `gsm8k_cot`, 8-shot CoT, up to 1024 tokens;
   qasper     `scrolls_qasper`, 2-shot, up to 128 tokens, F1 (yes/no questions by log-likelihood, as the task does);
   mmlu_cot   `mmlu_flan_cot_fewshot`, 4-shot CoT, up to 256 tokens; --limit is per subject.
@@ -37,6 +38,8 @@ import texts    # noqa: E402
 TASKS = {
     'litm': dict(kind='litm', max_gen=64),
     'ruler_vt': dict(kind='lm_eval', name='ruler_vt', fewshot=None, max_gen=None, metadata={'max_seq_lengths': [8192]}),
+    # long context (an 80 GB GPU): the same task at 32K
+    'ruler_vt_32k': dict(kind='lm_eval', name='ruler_vt', fewshot=None, max_gen=None, metadata={'max_seq_lengths': [32768]}),
     'gsm8k_cot': dict(kind='lm_eval', name='gsm8k_cot', fewshot=None, max_gen=1024),
     # The 2-shot prompts of QASPER run to 50K tokens; on a 24 GB GPU the first 200 questions whose prompt has at most
     # MAX_TOKENS tokens (the same set for every method: docs.json, made by `--method dump` without --limit).

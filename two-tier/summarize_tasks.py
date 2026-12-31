@@ -9,8 +9,8 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASKS = ['litm', 'ruler_vt', 'gsm8k_cot', 'qasper', 'mmlu_cot']
-NAMES = {'litm': 'LITM', 'ruler_vt': 'RULER-VT 8K', 'gsm8k_cot': 'GSM8K', 'qasper': 'QASPER', 'mmlu_cot': 'MMLU'}
+TASKS = ['litm', 'ruler_vt', 'ruler_vt_32k', 'gsm8k_cot', 'qasper', 'mmlu_cot']
+NAMES = {'litm': 'LITM', 'ruler_vt': 'RULER-VT 8K', 'ruler_vt_32k': 'RULER-VT 32K', 'gsm8k_cot': 'GSM8K', 'qasper': 'QASPER', 'mmlu_cot': 'MMLU'}
 # KVTC (arXiv 2511.01815), table 2, Llama 3.1 8B: GSM8K, MMLU, QASPER, LITM, RULER-VT
 PAPER = {
     'vanilla': dict(gsm8k_cot=56.8, mmlu_cot=60.5, qasper=40.4, litm=99.4, ruler_vt=99.8),
@@ -29,8 +29,9 @@ def score(task, m):
     if task == 'litm':
         v = m.get('exact_match')
         return v
-    if task == 'ruler_vt':
-        v = first('8192,none', '8192')
+    if task in ('ruler_vt', 'ruler_vt_32k'):
+        n = '32768' if task == 'ruler_vt_32k' else '8192'
+        v = first(n + ',none', n)
         return None if v is None else 100 * v
     if task == 'gsm8k_cot':
         v = first('exact_match,strict-match', 'exact_match,flexible-extract')
