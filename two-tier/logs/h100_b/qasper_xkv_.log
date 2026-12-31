@@ -1,0 +1,37 @@
+
+2026-12-31 11:14:27.377 | INFO     | xKV.patch:enable_xKV_patch:55 - Enabling xKV patch for model: ['LlamaForCausalLM']
+10/39 requests, 642 s
+20/39 requests, 1248 s
+30/39 requests, 1851 s
+done: 39 requests in 2393 s
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+
+
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 1639 examples [00:00, 15306.55 examples/s]
+Generating train split: 2567 examples [00:00, 16194.56 examples/s]
+
+Generating validation split: 0 examples [00:00, ? examples/s]
+Generating validation split: 1726 examples [00:00, 19920.06 examples/s]
+
+Flattening the indices:   0%|          | 0/2490 [00:00<?, ? examples/s]
+Flattening the indices: 100%|██████████| 2490/2490 [00:00<00:00, 24618.41 examples/s]
+
+Flattening the indices:   0%|          | 0/984 [00:00<?, ? examples/s]
+Flattening the indices: 100%|██████████| 984/984 [00:00<00:00, 30270.46 examples/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Downloading extra modules: 0.00B [00:00, ?B/s]
+Downloading extra modules: 1.02kB [00:00, 5.72MB/s]
+
+Downloading extra modules: 0.00B [00:00, ?B/s]
+Downloading extra modules: 1.23kB [00:00, 6.03MB/s]
+
+Downloading extra modules: 0.00B [00:00, ?B/s]
+Downloading extra modules: 1.72kB [00:00, 8.49MB/s]
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+
+{"task": "qasper", "method": "replay:xkv", "metrics": {"name": "scrolls_qasper", "alias": "scrolls_qasper", "sample_len": 200, "f1,none": 43.6619, "f1_stderr,none": "N/A"}, "size": {"bpe": 3.2944697736450634, "gpu_bpe": 3.2944697736450634, "cr": 4.856623705579578, "gpu_cr": 4.856623705579578}}
