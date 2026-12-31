@@ -1,0 +1,77 @@
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpac429ca5/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpac429ca5/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpx7xpnwhf/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpx7xpnwhf/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+10 requests, 53 s
+20 requests, 90 s
+30 requests, 127 s
+40 requests, 164 s
+50 requests, 200 s
+60 requests, 237 s
+70 requests, 274 s
+80 requests, 310 s
+90 requests, 347 s
+100 requests, 383 s
+110 requests, 420 s
+120 requests, 457 s
+130 requests, 494 s
+140 requests, 530 s
+150 requests, 566 s
+160 requests, 603 s
+170 requests, 639 s
+180 requests, 676 s
+190 requests, 712 s
+200 requests, 749 s
+210 requests, 786 s
+220 requests, 822 s
+230 requests, 859 s
+240 requests, 896 s
+250 requests, 933 s
+260 requests, 970 s
+270 requests, 1006 s
+280 requests, 1043 s
+290 requests, 1080 s
+300 requests, 1117 s
+310 requests, 1153 s
+320 requests, 1190 s
+330 requests, 1227 s
+340 requests, 1264 s
+350 requests, 1300 s
+360 requests, 1337 s
+370 requests, 1373 s
+380 requests, 1410 s
+390 requests, 1447 s
+400 requests, 1484 s
+410 requests, 1520 s
+420 requests, 1557 s
+430 requests, 1593 s
+440 requests, 1630 s
+450 requests, 1666 s
+460 requests, 1703 s
+470 requests, 1739 s
+480 requests, 1776 s
+490 requests, 1812 s
+500 requests, 1848 s
+{"task": "litm", "method": "vanilla", "metrics": {"exact_match": 100.0, "by_gold_position_quintile": {"0": 100.0, "1": 100.0, "2": 100.0, "3": 100.0, "4": 100.0}}, "size": {}}

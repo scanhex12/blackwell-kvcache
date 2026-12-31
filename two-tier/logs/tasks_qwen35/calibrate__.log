@@ -1,0 +1,96 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13627630 > 262144). Running this sequence through the model will result in indexing errors
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp2q1vqoui/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp2q1vqoui/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpwjg7jnbt/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpwjg7jnbt/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp3j7anqn2/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp3j7anqn2/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp424eaxqw/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp424eaxqw/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpot4svttc/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpot4svttc/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+In file included from /data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmpwvdruiyy/__triton_launcher.c:7:
+/data/home-ubuntu/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmpwvdruiyy/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+qwen3.5-9b-base wiki chunk 0
+qwen3.5-9b-base wiki chunk 1
+qwen3.5-9b-base wiki chunk 2
+qwen3.5-9b-base wiki chunk 3
+qwen3.5-9b-base wiki chunk 4
+qwen3.5-9b-base wiki chunk 5
+qwen3.5-9b-base wiki chunk 6
+qwen3.5-9b-base wiki chunk 7
+qwen3.5-9b-base wiki chunk 8
+qwen3.5-9b-base wiki chunk 9
+qwen3.5-9b-base wiki chunk 10
+qwen3.5-9b-base wiki chunk 11
+qwen3.5-9b-base wiki chunk 12
+qwen3.5-9b-base wiki chunk 13
+qwen3.5-9b-base wiki chunk 14
+qwen3.5-9b-base wiki chunk 15
+qwen3.5-9b-base wiki chunk 16
+qwen3.5-9b-base wiki chunk 17
+qwen3.5-9b-base wiki chunk 18
+qwen3.5-9b-base wiki chunk 19
+qwen3.5-9b-base wiki k: {'energy_kept': 0.9999999403953552, 'rows': 8192, 'p': 8192, 'seconds': 4.6844470500946045}
+qwen3.5-9b-base wiki v: {'energy_kept': 1.0000001192092896, 'rows': 8192, 'p': 8192, 'seconds': 4.7215306758880615}
