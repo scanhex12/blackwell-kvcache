@@ -50,7 +50,7 @@ Several numbers in a cell: per task, in the order of the columns. KVTC, table 2,
 
 | Method | LITM | RULER-VT 8K | RULER-VT 32K | GSM8K | QASPER | MMLU | CR | GPU CR | Hit | Fetched, KB per token |
 |---|---|---|---|---|---|---|---|---|---|---|
-| vanilla (fp16) | 100.0 (n=500) | 100.0 (n=500) |  |  |  |  |  |  |  |  |
+| vanilla (fp16) | 100.0 (n=500) | 100.0 (n=500) |  |  | 45.4 (n=221) |  |  |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
 

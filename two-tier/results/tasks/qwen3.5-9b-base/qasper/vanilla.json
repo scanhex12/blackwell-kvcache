@@ -1,0 +1,39 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "qasper",
+ "method": "vanilla",
+ "params": {
+  "kind": "vanilla"
+ },
+ "limit": 0,
+ "requests": 221,
+ "metrics": {
+  "name": "scrolls_qasper",
+  "alias": "scrolls_qasper",
+  "sample_len": 200,
+  "f1,none": 45.406,
+  "f1_stderr,none": "N/A"
+ },
+ "size": {},
+ "totals": {
+  "bits": 0.0,
+  "gpu_bits": 0.0,
+  "elems": 0.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 2830.0,
+  "prompt_tokens": 2902109.0,
+  "compressed_tokens": 0.0,
+  "seconds": 1119.9605104923248
+ },
+ "seconds": 1133.068651676178,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
