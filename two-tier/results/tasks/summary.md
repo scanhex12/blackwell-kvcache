@@ -24,6 +24,7 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 | KVTC 1.04 (ours, reimpl.) |  |  |  |  |  | 61.6 (n=513) | 15.9 |  |  |  |
 | KVTC 1.14 (ours, reimpl.) |  |  |  |  | 47.0 (n=221) |  | 15.6 |  |  |  |
 | KVTC 1.175 (ours, reimpl.) | 99.4 (n=500) |  |  |  |  |  | 15.4 |  |  |  |
+| KVTC 1.37 (ours, reimpl.) |  | 99.9 (n=500) |  |  |  |  | 15.9 |  |  |  |
 | KVTC 1.66 (ours, reimpl.) |  | 99.9 (n=500) |  |  |  |  | 11.6 |  |  |  |
 | KVTC-2 (all on GPU) base 0.15, eps 1.5, S 3% | 95.6 (n=500) | 96.0 (n=5) |  |  |  |  | 64.0/75.7 |  |  |  |
 | KVTC-2 (all on GPU) base 0.25, eps 1.0, S 10% | 99.6 (n=500) |  |  |  |  |  | 31.9 |  |  |  |
