@@ -46,3 +46,17 @@ Several numbers in a cell: per task, in the order of the columns. KVTC, table 2,
 | kvtc16x | 99.3 | 99.1 | 56.9 | 40.7 | 60.1 |
 | kvtc64x | 90.2 | 95.9 | 57.2 | 37.8 | 60.7 |
 
+## qwen3.5-9b-base {#qwen35-9b-base}
+
+| Method | LITM | RULER-VT 8K | GSM8K | QASPER | MMLU | CR | GPU CR | Hit | Fetched, KB per token |
+|---|---|---|---|---|---|---|---|---|---|
+| vanilla (fp16) | 100.0 (n=500) |  |  |  |  |  |  |  |  |
+
+Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
+
+| | LITM | RULER-VT 8K | GSM8K | QASPER | MMLU |
+|---|---|---|---|---|---|
+| vanilla | 99.4 | 99.8 | 56.8 | 40.4 | 60.5 |
+| kvtc16x | 99.3 | 99.1 | 56.9 | 40.7 | 60.1 |
+| kvtc64x | 90.2 | 95.9 | 57.2 | 37.8 | 60.7 |
+

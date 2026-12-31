@@ -1,0 +1,42 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "litm",
+ "method": "vanilla",
+ "params": {
+  "kind": "vanilla"
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "exact_match": 100.0,
+  "by_gold_position_quintile": {
+   "0": 100.0,
+   "1": 100.0,
+   "2": 100.0,
+   "3": 100.0,
+   "4": 100.0
+  }
+ },
+ "size": {},
+ "totals": {
+  "bits": 0.0,
+  "gpu_bits": 0.0,
+  "elems": 0.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 16197.0,
+  "prompt_tokens": 3461420.0,
+  "compressed_tokens": 0.0,
+  "seconds": 1848.0153937339783
+ },
+ "seconds": 1848.3180944919586,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
