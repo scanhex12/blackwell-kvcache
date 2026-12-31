@@ -53,7 +53,7 @@ Several numbers in a cell: per task, in the order of the columns. KVTC, table 2,
 |---|---|---|---|---|---|---|---|---|---|---|
 | vanilla (fp16) | 100.0 (n=500) | 100.0 (n=500) |  |  | 45.4 (n=221) |  |  |  |  |  |
 | KVTC 0.25 (ours, reimpl.) | 67.2 (n=500) |  |  |  |  |  | 72.2 |  |  |  |
-| KVTC 0.5 (ours, reimpl.) | 99.6 (n=500) |  |  |  |  |  | 36.9 |  |  |  |
+| KVTC 0.5 (ours, reimpl.) | 99.6 (n=500) | 99.8 (n=500) |  |  |  |  | 36.9/46.4 |  |  |  |
 | KVTC 1.0 (ours, reimpl.) | 99.6 (n=500) | 100.0 (n=500) |  |  |  |  | 19.0/23.5 |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
