@@ -1,0 +1,55 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "ruler_vt_32k",
+ "method": "kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4",
+ "params": {
+  "kind": "tt",
+  "gpu_only": true,
+  "budget": 0.15,
+  "eps": 1.5,
+  "S": 0.03,
+  "short": true,
+  "m": "auto",
+  "mean": "int8",
+  "sigma": "shared",
+  "v": 4
+ },
+ "limit": 200,
+ "requests": 200,
+ "metrics": {
+  "name": "ruler_vt",
+  "alias": "ruler_vt",
+  "sample_len": 200,
+  "4096,none": -1,
+  "4096_stderr,none": "N/A",
+  "32768,none": 0.978,
+  "32768_stderr,none": "N/A"
+ },
+ "size": {
+  "bpe": 0.08266536139520189,
+  "gpu_bpe": 0.08266536139520189,
+  "cr": 193.5514431916423,
+  "gpu_cr": 193.5514431916423
+ },
+ "totals": {
+  "bits": 35265089686.0,
+  "gpu_bits": 35265089686.0,
+  "elems": 426600562688.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 5753.0,
+  "prompt_tokens": 6527484.0,
+  "compressed_tokens": 6508608.0,
+  "seconds": 3888.9993257522583
+ },
+ "seconds": 3971.4093775749207,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}

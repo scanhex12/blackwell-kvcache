@@ -1,0 +1,311 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13233374 > 131072). Running this sequence through the model will result in indexing errors
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 297 | Noises: 5
+Max length 500 | Current length 398 | Noises: 10
+Max length 500 | Current length 519 | Noises: 15
+Num noises: 10
+
+Max length 32768 | Current length 776 | Noises: 10
+Max length 32768 | Current length 1019 | Noises: 20
+Max length 32768 | Current length 1254 | Noises: 30
+Max length 32768 | Current length 1505 | Noises: 40
+Max length 32768 | Current length 1741 | Noises: 50
+Max length 32768 | Current length 1977 | Noises: 60
+Max length 32768 | Current length 2222 | Noises: 70
+Max length 32768 | Current length 2459 | Noises: 80
+Max length 32768 | Current length 2700 | Noises: 90
+Max length 32768 | Current length 2934 | Noises: 100
+Max length 32768 | Current length 3177 | Noises: 110
+Max length 32768 | Current length 3418 | Noises: 120
+Max length 32768 | Current length 3656 | Noises: 130
+Max length 32768 | Current length 3899 | Noises: 140
+Max length 32768 | Current length 4140 | Noises: 150
+Max length 32768 | Current length 4374 | Noises: 160
+Max length 32768 | Current length 4613 | Noises: 170
+Max length 32768 | Current length 4854 | Noises: 180
+Max length 32768 | Current length 5093 | Noises: 190
+Max length 32768 | Current length 5336 | Noises: 200
+Max length 32768 | Current length 5577 | Noises: 210
+Max length 32768 | Current length 5815 | Noises: 220
+Max length 32768 | Current length 6053 | Noises: 230
+Max length 32768 | Current length 6296 | Noises: 240
+Max length 32768 | Current length 6534 | Noises: 250
+Max length 32768 | Current length 6776 | Noises: 260
+Max length 32768 | Current length 7020 | Noises: 270
+Max length 32768 | Current length 7262 | Noises: 280
+Max length 32768 | Current length 7499 | Noises: 290
+Max length 32768 | Current length 7739 | Noises: 300
+Max length 32768 | Current length 7975 | Noises: 310
+Max length 32768 | Current length 8213 | Noises: 320
+Max length 32768 | Current length 8456 | Noises: 330
+Max length 32768 | Current length 8700 | Noises: 340
+Max length 32768 | Current length 8938 | Noises: 350
+Max length 32768 | Current length 9179 | Noises: 360
+Max length 32768 | Current length 9416 | Noises: 370
+Max length 32768 | Current length 9658 | Noises: 380
+Max length 32768 | Current length 9896 | Noises: 390
+Max length 32768 | Current length 10138 | Noises: 400
+Max length 32768 | Current length 10378 | Noises: 410
+Max length 32768 | Current length 10618 | Noises: 420
+Max length 32768 | Current length 10856 | Noises: 430
+Max length 32768 | Current length 11097 | Noises: 440
+Max length 32768 | Current length 11333 | Noises: 450
+Max length 32768 | Current length 11584 | Noises: 460
+Max length 32768 | Current length 11817 | Noises: 470
+Max length 32768 | Current length 12062 | Noises: 480
+Max length 32768 | Current length 12291 | Noises: 490
+Max length 32768 | Current length 12539 | Noises: 500
+Max length 32768 | Current length 12782 | Noises: 510
+Max length 32768 | Current length 13024 | Noises: 520
+Max length 32768 | Current length 13258 | Noises: 530
+Max length 32768 | Current length 13503 | Noises: 540
+Max length 32768 | Current length 13736 | Noises: 550
+Max length 32768 | Current length 13979 | Noises: 560
+Max length 32768 | Current length 14216 | Noises: 570
+Max length 32768 | Current length 14459 | Noises: 580
+Max length 32768 | Current length 14696 | Noises: 590
+Max length 32768 | Current length 14933 | Noises: 600
+Max length 32768 | Current length 15178 | Noises: 610
+Max length 32768 | Current length 15418 | Noises: 620
+Max length 32768 | Current length 15659 | Noises: 630
+Max length 32768 | Current length 15901 | Noises: 640
+Max length 32768 | Current length 16142 | Noises: 650
+Max length 32768 | Current length 16387 | Noises: 660
+Max length 32768 | Current length 16616 | Noises: 670
+Max length 32768 | Current length 16854 | Noises: 680
+Max length 32768 | Current length 17101 | Noises: 690
+Max length 32768 | Current length 17336 | Noises: 700
+Max length 32768 | Current length 17579 | Noises: 710
+Max length 32768 | Current length 17817 | Noises: 720
+Max length 32768 | Current length 18063 | Noises: 730
+Max length 32768 | Current length 18296 | Noises: 740
+Max length 32768 | Current length 18537 | Noises: 750
+Max length 32768 | Current length 18781 | Noises: 760
+Max length 32768 | Current length 19011 | Noises: 770
+Max length 32768 | Current length 19258 | Noises: 780
+Max length 32768 | Current length 19496 | Noises: 790
+Max length 32768 | Current length 19735 | Noises: 800
+Max length 32768 | Current length 19977 | Noises: 810
+Max length 32768 | Current length 20219 | Noises: 820
+Max length 32768 | Current length 20460 | Noises: 830
+Max length 32768 | Current length 20698 | Noises: 840
+Max length 32768 | Current length 20939 | Noises: 850
+Max length 32768 | Current length 21176 | Noises: 860
+Max length 32768 | Current length 21422 | Noises: 870
+Max length 32768 | Current length 21656 | Noises: 880
+Max length 32768 | Current length 21893 | Noises: 890
+Max length 32768 | Current length 22136 | Noises: 900
+Max length 32768 | Current length 22380 | Noises: 910
+Max length 32768 | Current length 22619 | Noises: 920
+Max length 32768 | Current length 22859 | Noises: 930
+Max length 32768 | Current length 23096 | Noises: 940
+Max length 32768 | Current length 23340 | Noises: 950
+Max length 32768 | Current length 23580 | Noises: 960
+Max length 32768 | Current length 23819 | Noises: 970
+Max length 32768 | Current length 24056 | Noises: 980
+Max length 32768 | Current length 24299 | Noises: 990
+Max length 32768 | Current length 24539 | Noises: 1000
+Max length 32768 | Current length 24776 | Noises: 1010
+Max length 32768 | Current length 25020 | Noises: 1020
+Max length 32768 | Current length 25259 | Noises: 1030
+Max length 32768 | Current length 25498 | Noises: 1040
+Max length 32768 | Current length 25741 | Noises: 1050
+Max length 32768 | Current length 25982 | Noises: 1060
+Max length 32768 | Current length 26219 | Noises: 1070
+Max length 32768 | Current length 26459 | Noises: 1080
+Max length 32768 | Current length 26699 | Noises: 1090
+Max length 32768 | Current length 26935 | Noises: 1100
+Max length 32768 | Current length 27179 | Noises: 1110
+Max length 32768 | Current length 27423 | Noises: 1120
+Max length 32768 | Current length 27655 | Noises: 1130
+Max length 32768 | Current length 27897 | Noises: 1140
+Max length 32768 | Current length 28138 | Noises: 1150
+Max length 32768 | Current length 28376 | Noises: 1160
+Max length 32768 | Current length 28619 | Noises: 1170
+Max length 32768 | Current length 28859 | Noises: 1180
+Max length 32768 | Current length 29096 | Noises: 1190
+Max length 32768 | Current length 29341 | Noises: 1200
+Max length 32768 | Current length 29579 | Noises: 1210
+Max length 32768 | Current length 29822 | Noises: 1220
+Max length 32768 | Current length 30062 | Noises: 1230
+Max length 32768 | Current length 30296 | Noises: 1240
+Max length 32768 | Current length 30542 | Noises: 1250
+Max length 32768 | Current length 30782 | Noises: 1260
+Max length 32768 | Current length 31015 | Noises: 1270
+Max length 32768 | Current length 31264 | Noises: 1280
+Max length 32768 | Current length 31502 | Noises: 1290
+Max length 32768 | Current length 31739 | Noises: 1300
+Max length 32768 | Current length 31978 | Noises: 1310
+Max length 32768 | Current length 32221 | Noises: 1320
+Max length 32768 | Current length 32459 | Noises: 1330
+Max length 32768 | Current length 32698 | Noises: 1340
+Max length 32768 | Current length 32938 | Noises: 1350
+Num noises: 1340
+
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 297 | Noises: 5
+Max length 500 | Current length 399 | Noises: 10
+Max length 500 | Current length 517 | Noises: 15
+Num noises: 10
+
+Max length 32768 | Current length 772 | Noises: 10
+Max length 32768 | Current length 1015 | Noises: 20
+Max length 32768 | Current length 1256 | Noises: 30
+Max length 32768 | Current length 1494 | Noises: 40
+Max length 32768 | Current length 1734 | Noises: 50
+Max length 32768 | Current length 1976 | Noises: 60
+Max length 32768 | Current length 2216 | Noises: 70
+Max length 32768 | Current length 2456 | Noises: 80
+Max length 32768 | Current length 2696 | Noises: 90
+Max length 32768 | Current length 2940 | Noises: 100
+Max length 32768 | Current length 3181 | Noises: 110
+Max length 32768 | Current length 3421 | Noises: 120
+Max length 32768 | Current length 3656 | Noises: 130
+Max length 32768 | Current length 3896 | Noises: 140
+Max length 32768 | Current length 4129 | Noises: 150
+Max length 32768 | Current length 4372 | Noises: 160
+Max length 32768 | Current length 4614 | Noises: 170
+Max length 32768 | Current length 4853 | Noises: 180
+Max length 32768 | Current length 5093 | Noises: 190
+Max length 32768 | Current length 5331 | Noises: 200
+Max length 32768 | Current length 5575 | Noises: 210
+Max length 32768 | Current length 5815 | Noises: 220
+Max length 32768 | Current length 6053 | Noises: 230
+Max length 32768 | Current length 6293 | Noises: 240
+Max length 32768 | Current length 6535 | Noises: 250
+Max length 32768 | Current length 6776 | Noises: 260
+Max length 32768 | Current length 7017 | Noises: 270
+Max length 32768 | Current length 7252 | Noises: 280
+Max length 32768 | Current length 7495 | Noises: 290
+Max length 32768 | Current length 7733 | Noises: 300
+Max length 32768 | Current length 7973 | Noises: 310
+Max length 32768 | Current length 8219 | Noises: 320
+Max length 32768 | Current length 8456 | Noises: 330
+Max length 32768 | Current length 8696 | Noises: 340
+Max length 32768 | Current length 8936 | Noises: 350
+Max length 32768 | Current length 9178 | Noises: 360
+Max length 32768 | Current length 9413 | Noises: 370
+Max length 32768 | Current length 9656 | Noises: 380
+Max length 32768 | Current length 9896 | Noises: 390
+Max length 32768 | Current length 10136 | Noises: 400
+Max length 32768 | Current length 10376 | Noises: 410
+Max length 32768 | Current length 10618 | Noises: 420
+Max length 32768 | Current length 10856 | Noises: 430
+Max length 32768 | Current length 11101 | Noises: 440
+Max length 32768 | Current length 11334 | Noises: 450
+Max length 32768 | Current length 11574 | Noises: 460
+Max length 32768 | Current length 11815 | Noises: 470
+Max length 32768 | Current length 12056 | Noises: 480
+Max length 32768 | Current length 12296 | Noises: 490
+Max length 32768 | Current length 12535 | Noises: 500
+Max length 32768 | Current length 12776 | Noises: 510
+Max length 32768 | Current length 13012 | Noises: 520
+Max length 32768 | Current length 13256 | Noises: 530
+Max length 32768 | Current length 13499 | Noises: 540
+Max length 32768 | Current length 13733 | Noises: 550
+Max length 32768 | Current length 13972 | Noises: 560
+Max length 32768 | Current length 14215 | Noises: 570
+Max length 32768 | Current length 14450 | Noises: 580
+Max length 32768 | Current length 14693 | Noises: 590
+Max length 32768 | Current length 14939 | Noises: 600
+Max length 32768 | Current length 15173 | Noises: 610
+Max length 32768 | Current length 15416 | Noises: 620
+Max length 32768 | Current length 15650 | Noises: 630
+Max length 32768 | Current length 15890 | Noises: 640
+Max length 32768 | Current length 16136 | Noises: 650
+Max length 32768 | Current length 16373 | Noises: 660
+Max length 32768 | Current length 16618 | Noises: 670
+Max length 32768 | Current length 16853 | Noises: 680
+Max length 32768 | Current length 17093 | Noises: 690
+Max length 32768 | Current length 17338 | Noises: 700
+Max length 32768 | Current length 17572 | Noises: 710
+Max length 32768 | Current length 17808 | Noises: 720
+Max length 32768 | Current length 18054 | Noises: 730
+Max length 32768 | Current length 18294 | Noises: 740
+Max length 32768 | Current length 18536 | Noises: 750
+Max length 32768 | Current length 18775 | Noises: 760
+Max length 32768 | Current length 19011 | Noises: 770
+Max length 32768 | Current length 19257 | Noises: 780
+Max length 32768 | Current length 19497 | Noises: 790
+Max length 32768 | Current length 19732 | Noises: 800
+Max length 32768 | Current length 19976 | Noises: 810
+Max length 32768 | Current length 20215 | Noises: 820
+Max length 32768 | Current length 20456 | Noises: 830
+Max length 32768 | Current length 20695 | Noises: 840
+Max length 32768 | Current length 20938 | Noises: 850
+Max length 32768 | Current length 21179 | Noises: 860
+Max length 32768 | Current length 21412 | Noises: 870
+Max length 32768 | Current length 21656 | Noises: 880
+Max length 32768 | Current length 21893 | Noises: 890
+Max length 32768 | Current length 22134 | Noises: 900
+Max length 32768 | Current length 22371 | Noises: 910
+Max length 32768 | Current length 22615 | Noises: 920
+Max length 32768 | Current length 22858 | Noises: 930
+Max length 32768 | Current length 23093 | Noises: 940
+Max length 32768 | Current length 23335 | Noises: 950
+Max length 32768 | Current length 23568 | Noises: 960
+Max length 32768 | Current length 23821 | Noises: 970
+Max length 32768 | Current length 24053 | Noises: 980
+Max length 32768 | Current length 24299 | Noises: 990
+Max length 32768 | Current length 24533 | Noises: 1000
+Max length 32768 | Current length 24778 | Noises: 1010
+Max length 32768 | Current length 25005 | Noises: 1020
+Max length 32768 | Current length 25253 | Noises: 1030
+Max length 32768 | Current length 25493 | Noises: 1040
+Max length 32768 | Current length 25734 | Noises: 1050
+Max length 32768 | Current length 25977 | Noises: 1060
+Max length 32768 | Current length 26213 | Noises: 1070
+Max length 32768 | Current length 26450 | Noises: 1080
+Max length 32768 | Current length 26689 | Noises: 1090
+Max length 32768 | Current length 26936 | Noises: 1100
+Max length 32768 | Current length 27175 | Noises: 1110
+Max length 32768 | Current length 27409 | Noises: 1120
+Max length 32768 | Current length 27652 | Noises: 1130
+Max length 32768 | Current length 27896 | Noises: 1140
+Max length 32768 | Current length 28133 | Noises: 1150
+Max length 32768 | Current length 28380 | Noises: 1160
+Max length 32768 | Current length 28613 | Noises: 1170
+Max length 32768 | Current length 28857 | Noises: 1180
+Max length 32768 | Current length 29093 | Noises: 1190
+Max length 32768 | Current length 29332 | Noises: 1200
+Max length 32768 | Current length 29571 | Noises: 1210
+Max length 32768 | Current length 29816 | Noises: 1220
+Max length 32768 | Current length 30050 | Noises: 1230
+Max length 32768 | Current length 30292 | Noises: 1240
+Max length 32768 | Current length 30535 | Noises: 1250
+Max length 32768 | Current length 30772 | Noises: 1260
+Max length 32768 | Current length 31019 | Noises: 1270
+Max length 32768 | Current length 31253 | Noises: 1280
+Max length 32768 | Current length 31491 | Noises: 1290
+Max length 32768 | Current length 31730 | Noises: 1300
+Max length 32768 | Current length 31970 | Noises: 1310
+Max length 32768 | Current length 32213 | Noises: 1320
+Max length 32768 | Current length 32451 | Noises: 1330
+Max length 32768 | Current length 32693 | Noises: 1340
+Max length 32768 | Current length 32932 | Noises: 1350
+Num noises: 1340
+
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 285 s
+20 requests, 479 s
+30 requests, 671 s
+40 requests, 865 s
+50 requests, 1054 s
+60 requests, 1216 s
+70 requests, 1407 s
+80 requests, 1606 s
+90 requests, 1803 s
+100 requests, 2000 s
+110 requests, 2200 s
+120 requests, 2399 s
+130 requests, 2596 s
+140 requests, 2793 s
+150 requests, 2990 s
+160 requests, 3185 s
+170 requests, 3383 s
+180 requests, 3580 s
+190 requests, 3777 s
+200 requests, 3971 s
+{"task": "ruler_vt_32k", "method": "kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4", "metrics": {"name": "ruler_vt", "alias": "ruler_vt", "sample_len": 200, "4096,none": -1, "4096_stderr,none": "N/A", "32768,none": 0.978, "32768_stderr,none": "N/A"}, "size": {"bpe": 0.08266536139520189, "gpu_bpe": 0.08266536139520189, "cr": 193.5514431916423, "gpu_cr": 193.5514431916423}}
