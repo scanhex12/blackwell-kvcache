@@ -1,0 +1,48 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "litm",
+ "method": "kvtc:0.5",
+ "params": {
+  "kind": "kvtc",
+  "budget": 0.5
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "exact_match": 99.6,
+  "by_gold_position_quintile": {
+   "0": 100.0,
+   "1": 98.9010989010989,
+   "2": 99.01960784313725,
+   "3": 100.0,
+   "4": 100.0
+  }
+ },
+ "size": {
+  "bpe": 0.43379089592648296,
+  "gpu_bpe": 0.43379089592648296,
+  "cr": 36.88413046527286,
+  "gpu_cr": 36.88413046527286
+ },
+ "totals": {
+  "bits": 24288532224.0,
+  "gpu_bits": 24288532224.0,
+  "elems": 55991336960.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 16194.0,
+  "prompt_tokens": 3461420.0,
+  "compressed_tokens": 3415440.0,
+  "seconds": 2223.6185626983643
+ },
+ "seconds": 2223.9346747398376,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}

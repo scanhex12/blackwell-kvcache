@@ -1,0 +1,131 @@
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 310 | Noises: 5
+Max length 500 | Current length 416 | Noises: 10
+Max length 500 | Current length 543 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 817 | Noises: 10
+Max length 8192 | Current length 1067 | Noises: 20
+Max length 8192 | Current length 1318 | Noises: 30
+Max length 8192 | Current length 1568 | Noises: 40
+Max length 8192 | Current length 1820 | Noises: 50
+Max length 8192 | Current length 2068 | Noises: 60
+Max length 8192 | Current length 2314 | Noises: 70
+Max length 8192 | Current length 2564 | Noises: 80
+Max length 8192 | Current length 2814 | Noises: 90
+Max length 8192 | Current length 3065 | Noises: 100
+Max length 8192 | Current length 3317 | Noises: 110
+Max length 8192 | Current length 3564 | Noises: 120
+Max length 8192 | Current length 3811 | Noises: 130
+Max length 8192 | Current length 4070 | Noises: 140
+Max length 8192 | Current length 4316 | Noises: 150
+Max length 8192 | Current length 4562 | Noises: 160
+Max length 8192 | Current length 4818 | Noises: 170
+Max length 8192 | Current length 5066 | Noises: 180
+Max length 8192 | Current length 5318 | Noises: 190
+Max length 8192 | Current length 5569 | Noises: 200
+Max length 8192 | Current length 5814 | Noises: 210
+Max length 8192 | Current length 6062 | Noises: 220
+Max length 8192 | Current length 6314 | Noises: 230
+Max length 8192 | Current length 6567 | Noises: 240
+Max length 8192 | Current length 6816 | Noises: 250
+Max length 8192 | Current length 7067 | Noises: 260
+Max length 8192 | Current length 7312 | Noises: 270
+Max length 8192 | Current length 7561 | Noises: 280
+Max length 8192 | Current length 7811 | Noises: 290
+Max length 8192 | Current length 8065 | Noises: 300
+Max length 8192 | Current length 8314 | Noises: 310
+Num noises: 300
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 309 | Noises: 5
+Max length 500 | Current length 418 | Noises: 10
+Max length 500 | Current length 541 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 810 | Noises: 10
+Max length 8192 | Current length 1063 | Noises: 20
+Max length 8192 | Current length 1314 | Noises: 30
+Max length 8192 | Current length 1562 | Noises: 40
+Max length 8192 | Current length 1812 | Noises: 50
+Max length 8192 | Current length 2062 | Noises: 60
+Max length 8192 | Current length 2312 | Noises: 70
+Max length 8192 | Current length 2561 | Noises: 80
+Max length 8192 | Current length 2814 | Noises: 90
+Max length 8192 | Current length 3068 | Noises: 100
+Max length 8192 | Current length 3319 | Noises: 110
+Max length 8192 | Current length 3569 | Noises: 120
+Max length 8192 | Current length 3814 | Noises: 130
+Max length 8192 | Current length 4065 | Noises: 140
+Max length 8192 | Current length 4307 | Noises: 150
+Max length 8192 | Current length 4558 | Noises: 160
+Max length 8192 | Current length 4812 | Noises: 170
+Max length 8192 | Current length 5061 | Noises: 180
+Max length 8192 | Current length 5311 | Noises: 190
+Max length 8192 | Current length 5559 | Noises: 200
+Max length 8192 | Current length 5810 | Noises: 210
+Max length 8192 | Current length 6064 | Noises: 220
+Max length 8192 | Current length 6311 | Noises: 230
+Max length 8192 | Current length 6561 | Noises: 240
+Max length 8192 | Current length 6812 | Noises: 250
+Max length 8192 | Current length 7064 | Noises: 260
+Max length 8192 | Current length 7312 | Noises: 270
+Max length 8192 | Current length 7558 | Noises: 280
+Max length 8192 | Current length 7813 | Noises: 290
+Max length 8192 | Current length 8061 | Noises: 300
+Max length 8192 | Current length 8311 | Noises: 310
+Num noises: 300
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+10 requests, 70 s
+20 requests, 109 s
+30 requests, 148 s
+40 requests, 187 s
+50 requests, 226 s
+60 requests, 265 s
+70 requests, 304 s
+80 requests, 344 s
+90 requests, 383 s
+100 requests, 422 s
+110 requests, 462 s
+120 requests, 503 s
+130 requests, 542 s
+140 requests, 582 s
+150 requests, 622 s
+160 requests, 661 s
+170 requests, 701 s
+180 requests, 741 s
+190 requests, 780 s
+200 requests, 820 s
+210 requests, 860 s
+220 requests, 899 s
+230 requests, 939 s
+240 requests, 979 s
+250 requests, 1019 s
+260 requests, 1058 s
+270 requests, 1097 s
+280 requests, 1136 s
+290 requests, 1175 s
+300 requests, 1214 s
+310 requests, 1254 s
+320 requests, 1293 s
+330 requests, 1332 s
+340 requests, 1372 s
+350 requests, 1412 s
+360 requests, 1453 s
+370 requests, 1493 s
+380 requests, 1533 s
+390 requests, 1572 s
+400 requests, 1611 s
+410 requests, 1651 s
+420 requests, 1690 s
+430 requests, 1730 s
+440 requests, 1769 s
+450 requests, 1808 s
+460 requests, 1848 s
+470 requests, 1887 s
+480 requests, 1928 s
+490 requests, 1969 s
+500 requests, 2008 s
+{"task": "ruler_vt", "method": "kvtc:0.25", "metrics": {"name": "ruler_vt", "alias": "ruler_vt", "sample_len": 500, "4096,none": -1, "4096_stderr,none": "N/A", "8192,none": 0.9796, "8192_stderr,none": "N/A"}, "size": {"bpe": 0.1716752905123185, "gpu_bpe": 0.1716752905123185, "cr": 93.199201540608, "gpu_cr": 93.199201540608}}
