@@ -1,0 +1,41 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "ruler_vt",
+ "method": "vanilla",
+ "params": {
+  "kind": "vanilla"
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "name": "ruler_vt",
+  "alias": "ruler_vt",
+  "sample_len": 500,
+  "4096,none": -1,
+  "4096_stderr,none": "N/A",
+  "8192,none": 1.0,
+  "8192_stderr,none": "N/A"
+ },
+ "size": {},
+ "totals": {
+  "bits": 0.0,
+  "gpu_bits": 0.0,
+  "elems": 0.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 14486.0,
+  "prompt_tokens": 4002790.0,
+  "compressed_tokens": 0.0,
+  "seconds": 1948.6549384593964
+ },
+ "seconds": 1976.8472032546997,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}

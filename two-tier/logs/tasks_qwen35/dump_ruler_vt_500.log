@@ -1,0 +1,79 @@
+run_tasks.py:209: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 309 | Noises: 5
+Max length 500 | Current length 418 | Noises: 10
+Max length 500 | Current length 543 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 812 | Noises: 10
+Max length 8192 | Current length 1056 | Noises: 20
+Max length 8192 | Current length 1308 | Noises: 30
+Max length 8192 | Current length 1556 | Noises: 40
+Max length 8192 | Current length 1808 | Noises: 50
+Max length 8192 | Current length 2060 | Noises: 60
+Max length 8192 | Current length 2305 | Noises: 70
+Max length 8192 | Current length 2560 | Noises: 80
+Max length 8192 | Current length 2813 | Noises: 90
+Max length 8192 | Current length 3060 | Noises: 100
+Max length 8192 | Current length 3305 | Noises: 110
+Max length 8192 | Current length 3555 | Noises: 120
+Max length 8192 | Current length 3812 | Noises: 130
+Max length 8192 | Current length 4058 | Noises: 140
+Max length 8192 | Current length 4312 | Noises: 150
+Max length 8192 | Current length 4558 | Noises: 160
+Max length 8192 | Current length 4810 | Noises: 170
+Max length 8192 | Current length 5059 | Noises: 180
+Max length 8192 | Current length 5309 | Noises: 190
+Max length 8192 | Current length 5560 | Noises: 200
+Max length 8192 | Current length 5817 | Noises: 210
+Max length 8192 | Current length 6058 | Noises: 220
+Max length 8192 | Current length 6311 | Noises: 230
+Max length 8192 | Current length 6561 | Noises: 240
+Max length 8192 | Current length 6808 | Noises: 250
+Max length 8192 | Current length 7058 | Noises: 260
+Max length 8192 | Current length 7311 | Noises: 270
+Max length 8192 | Current length 7555 | Noises: 280
+Max length 8192 | Current length 7810 | Noises: 290
+Max length 8192 | Current length 8060 | Noises: 300
+Max length 8192 | Current length 8308 | Noises: 310
+Num noises: 300
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 309 | Noises: 5
+Max length 500 | Current length 418 | Noises: 10
+Max length 500 | Current length 541 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 810 | Noises: 10
+Max length 8192 | Current length 1063 | Noises: 20
+Max length 8192 | Current length 1314 | Noises: 30
+Max length 8192 | Current length 1562 | Noises: 40
+Max length 8192 | Current length 1812 | Noises: 50
+Max length 8192 | Current length 2062 | Noises: 60
+Max length 8192 | Current length 2312 | Noises: 70
+Max length 8192 | Current length 2561 | Noises: 80
+Max length 8192 | Current length 2814 | Noises: 90
+Max length 8192 | Current length 3068 | Noises: 100
+Max length 8192 | Current length 3319 | Noises: 110
+Max length 8192 | Current length 3569 | Noises: 120
+Max length 8192 | Current length 3814 | Noises: 130
+Max length 8192 | Current length 4065 | Noises: 140
+Max length 8192 | Current length 4307 | Noises: 150
+Max length 8192 | Current length 4558 | Noises: 160
+Max length 8192 | Current length 4812 | Noises: 170
+Max length 8192 | Current length 5061 | Noises: 180
+Max length 8192 | Current length 5311 | Noises: 190
+Max length 8192 | Current length 5559 | Noises: 200
+Max length 8192 | Current length 5810 | Noises: 210
+Max length 8192 | Current length 6064 | Noises: 220
+Max length 8192 | Current length 6311 | Noises: 230
+Max length 8192 | Current length 6561 | Noises: 240
+Max length 8192 | Current length 6812 | Noises: 250
+Max length 8192 | Current length 7064 | Noises: 260
+Max length 8192 | Current length 7312 | Noises: 270
+Max length 8192 | Current length 7558 | Noises: 280
+Max length 8192 | Current length 7813 | Noises: 290
+Max length 8192 | Current length 8061 | Noises: 300
+Max length 8192 | Current length 8311 | Noises: 310
+Num noises: 300
+500 requests in results/tasks/qwen3.5-9b-base/ruler_vt/prompts.jsonl
