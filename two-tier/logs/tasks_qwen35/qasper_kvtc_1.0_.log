@@ -1,0 +1,32 @@
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+10 requests, 78 s
+20 requests, 146 s
+30 requests, 214 s
+40 requests, 278 s
+50 requests, 347 s
+60 requests, 409 s
+70 requests, 483 s
+80 requests, 553 s
+90 requests, 627 s
+100 requests, 697 s
+110 requests, 772 s
+120 requests, 838 s
+130 requests, 905 s
+140 requests, 973 s
+150 requests, 1042 s
+160 requests, 1104 s
+170 requests, 1168 s
+gen.py:425: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ll += float(lp[t_])
+180 requests, 1232 s
+190 requests, 1290 s
+200 requests, 1343 s
+210 requests, 1407 s
+220 requests, 1459 s
+{"task": "qasper", "method": "kvtc:1.0", "metrics": {"name": "scrolls_qasper", "alias": "scrolls_qasper", "sample_len": 200, "f1,none": 45.1767, "f1_stderr,none": "N/A"}, "size": {"bpe": 0.8817137769400876, "gpu_bpe": 0.8817137769400876, "cr": 18.14647839067076, "gpu_cr": 18.14647839067076}}
