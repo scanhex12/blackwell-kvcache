@@ -57,6 +57,7 @@ Several numbers in a cell: per task, in the order of the columns. KVTC, table 2,
 | KVTC 0.5 (ours, reimpl.) | 99.6 (n=500) | 99.8 (n=500) |  |  |  |  | 36.9/46.4 |  |  |  |
 | KVTC 1.0 (ours, reimpl.) | 99.6 (n=500) | 100.0 (n=500) |  |  |  |  | 19.0/23.5 |  |  |  |
 | KVTC-2 (all on GPU) base 0.25, eps 1.0, S 10% | 94.4 (n=500) |  |  |  |  |  | 33.0 |  |  |  |
+| KVTC-2 (all on GPU) base 0.2, eps 1.5, S 5% | 70.8 (n=500) |  |  |  |  |  | 51.8 |  |  |  |
 | KVTC-2 (all on GPU) base 0.5, eps 1.0, S 30% | 99.8 (n=500) |  |  |  |  |  | 14.9 |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
