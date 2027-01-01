@@ -1,0 +1,16 @@
+variant                                LITM CR task CR here       KL     dNLL   top1  miss
+kvtc2:0.25:1.0:0.1|attn_gen|p16        99.6    31.9    31.8   0.0015  -0.0004  0.999  0.03
+kvtc:1.0                               99.4    18.8    18.8   0.0011  -0.0008  1.000  0.00
+kvtc2:0.5:1.0:0.3|attn_gen|p16         99.4    14.1    14.1   0.0011  -0.0005  1.000  0.00
+kvtc:0.5                               98.8    37.0    37.0   0.0015  -0.0011  1.000  0.00
+kvtc2:0.2:1.5:0.05|attn_gen|p16        98.6    50.4    50.3   0.0117   0.0102  0.997  0.07
+kvtc:0.35                              95.8    52.4    52.4   0.0041   0.0017  1.000  0.00
+kvtc2:0.15:1.5:0.03|attn_gen|p16       95.6    64.0    63.9   0.0171   0.0159  0.996  0.10
+kvtc:0.283                             92.0    64.9    65.0   0.0114   0.0086  0.996  0.10
+kvtc:0.25                              86.6    71.9    72.0   0.0246   0.0213  0.996  0.10
+kvtc2:0.12:2.0:0.02|attn_gen|p16       86.0    80.7    80.5   0.0381   0.0363  0.990  0.23
+kvtc:0.22                              79.4    81.4    81.4   0.0414   0.0380  0.990  0.23
+Spearman(LITM accuracy, KL): +0.89 over 11 configurations
+Spearman(LITM accuracy, dNLL): +0.86 over 11 configurations
+Spearman(LITM accuracy, top1): +0.85 over 11 configurations
+Spearman(LITM accuracy, share of prompts with a miss): +0.85 over 11 configurations
