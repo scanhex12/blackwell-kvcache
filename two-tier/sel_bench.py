@@ -153,10 +153,22 @@ def feed_answer(model, cache, y, P):
     """Log-probabilities [k-1, V] of the answer tokens y[1:] fed after the prompt of P tokens; the cache is cropped back
     to the prompt."""
     inp = torch.tensor([y[:-1]], device=kvc.DEV)
+    # the linear-attention layers of hybrid models (Qwen3.5) keep a recurrent state that crop does not roll back:
+    # save their states and put them back
+    saved = [(ly, {i: t.clone() for i, t in ly.conv_states.items() if t is not None},
+              {i: t.clone() for i, t in ly.recurrent_states.items() if t is not None})
+             for ly in cache.layers if hasattr(ly, 'recurrent_states')]
     with torch.no_grad():
         lg = model(input_ids=inp, cache=cache, use_cache=True,
                    position_ids=torch.arange(P, P + len(y) - 1, device=kvc.DEV)[None]).logits[0].float()
-    cache.crop(-(len(y) - 1))
+    for ly in cache.layers:
+        if not hasattr(ly, 'recurrent_states'):
+            ly.crop(-(len(y) - 1))
+    for ly, conv, rec in saved:
+        for i, t in conv.items():
+            ly.conv_states[i] = t
+        for i, t in rec.items():
+            ly.recurrent_states[i] = t
     return torch.log_softmax(lg, -1)
 
 
