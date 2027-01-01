@@ -14,6 +14,7 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 | KVTC 0.17 (ours, reimpl.) |  | 98.4 (n=200) |  |  |  |  | 149.2 |  |  |  |
 | KVTC 0.178 (ours, reimpl.) |  |  |  | 55.2 (n=500) |  |  | 64.1 |  |  |  |
 | KVTC 0.198 (ours, reimpl.) |  |  |  |  |  | 58.7 (n=513) | 64.7 |  |  |  |
+| KVTC 0.22 (ours, reimpl.) | 79.4 (n=500) |  |  |  |  |  | 81.4 |  |  |  |
 | KVTC 0.25 (ours, reimpl.) | 86.6 (n=500) | 99.2 (n=500) | 94.7 (n=200) | 54.4 (n=500) | 41.7 (n=221) | 59.8 (n=513) | 71.9/106.0/179.7/50.9/71.4/54.1 |  |  |  |
 | KVTC 0.279 (ours, reimpl.) |  |  |  |  | 42.7 (n=221) |  | 64.5 |  |  |  |
 | KVTC 0.283 (ours, reimpl.) | 92.0 (n=500) |  |  |  |  |  | 64.9 |  |  |  |
@@ -40,9 +41,12 @@ the GPU. The scores of KVTC's table 2 (Llama 3.1 8B) are listed for reference wh
 | ShadowKV (official code) | 99.6 (n=500) | 99.8 (n=500) |  |  | 44.2 (n=221) |  | 1.4/1.4/1.5 | 4.3/5.0/5.6 |  | 21119/29190/31981 |
 | xKV-4, ranks 512/768 (official code) | 99.2 (n=500) | 99.6 (n=500) |  | 56.2 (n=500) | 43.7 (n=221) | 59.5 (n=513) | 3.5/4.2/1.0/4.9/1.1 |  |  |  |
 | kvtc2s:0.08:1.5:0.02:auto:int8:shared:v4 |  | 83.0 (n=200) |  |  |  |  | 146.8 |  |  |  |
+| kvtc2s:0.12:1.5:0.02:auto:int8:shared:v4 | 85.0 (n=500) |  |  |  | 44.5 (n=221) |  | 97.0/100.9 |  |  |  |
+| kvtc2s:0.15:1.5:0.03:0:none:shared | 64.6 (n=500) |  |  |  |  |  | 85.1 |  |  |  |
 | kvtc2s:0.15:1.5:0.03:auto:int8:shared:v4 | 94.0 (n=500) | 98.7 (n=500) | 97.8 (n=200) | 53.6 (n=500) | 44.6 (n=221) | 60.8 (n=513) | 80.5/104.0/193.6/54.3/80.5/59.0 |  |  |  |
+| kvtc2s:0.18:1.5:0:auto:int8:shared:v4 | 95.2 (n=500) |  |  |  |  |  | 80.8 |  |  |  |
 | kvtc2s:0.25:1.0:0.1:auto:int8:shared:v4 | 99.2 (n=500) |  |  |  |  |  | 41.1 |  |  |  |
-| kvtc2s:0.2:1.5:0.05:auto:int8:shared:v4 | 98.6 (n=500) |  |  |  |  |  | 63.7 |  |  |  |
+| kvtc2s:0.2:1.5:0.05:auto:int8:shared:v4 | 98.6 (n=500) |  |  |  | 44.3 (n=221) |  | 63.7/58.9 |  |  |  |
 
 Several numbers in a cell: per task, in the order of the columns. KVTC, table 2, Llama 3.1 8B:
 
