@@ -1,0 +1,33 @@
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 215 s
+20 requests, 342 s
+30 requests, 469 s
+40 requests, 596 s
+50 requests, 725 s
+60 requests, 857 s
+70 requests, 984 s
+80 requests, 1119 s
+90 requests, 1245 s
+100 requests, 1372 s
+110 requests, 1498 s
+120 requests, 1626 s
+130 requests, 1754 s
+140 requests, 1881 s
+150 requests, 2008 s
+160 requests, 2132 s
+170 requests, 2260 s
+180 requests, 2388 s
+190 requests, 2525 s
+200 requests, 2672 s
+210 requests, 2812 s
+220 requests, 2945 s
+230 requests, 3074 s
+240 requests, 3202 s
+250 requests, 3331 s
+260 requests, 3460 s
+270 requests, 3587 s
+280 requests, 3717 s
+290 requests, 3850 s
+{"task": "mmlu_cot", "method": "kvtc2:0.25:1.0:0.1", "metrics": {"alias": "mmlu (flan style, fewshot cot)", "name": "mmlu_flan_cot_fewshot", "sample_len": 513, "exact_match,get-answer": 0.6101364522417154, "exact_match_stderr,get-answer": "N/A", "sample_count": {"exact_match,get-answer": 513}}, "size": {"bpe": 0.5119820870238576, "gpu_bpe": 0.5119820870238576, "cr": 31.251093359550342, "gpu_cr": 31.251093359550342}}
