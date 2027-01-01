@@ -1,0 +1,40 @@
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 39 s
+20 requests, 58 s
+30 requests, 77 s
+40 requests, 97 s
+50 requests, 119 s
+60 requests, 138 s
+70 requests, 160 s
+80 requests, 182 s
+90 requests, 207 s
+100 requests, 227 s
+110 requests, 254 s
+120 requests, 272 s
+130 requests, 291 s
+140 requests, 311 s
+150 requests, 322 s
+160 requests, 350 s
+170 requests, 370 s
+180 requests, 385 s
+190 requests, 412 s
+200 requests, 428 s
+210 requests, 444 s
+220 requests, 460 s
+230 requests, 479 s
+240 requests, 494 s
+250 requests, 507 s
+260 requests, 528 s
+270 requests, 553 s
+gen.py:425: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ll += float(lp[t_])
+280 requests, 567 s
+290 requests, 573 s
+300 requests, 580 s
+310 requests, 588 s
+320 requests, 595 s
+{"task": "qasper_500", "method": "vanilla", "metrics": {"name": "scrolls_qasper", "alias": "scrolls_qasper", "sample_len": 500, "f1,none": 45.1079, "f1_stderr,none": "N/A"}, "size": {}}

@@ -1,0 +1,31 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (13233374 > 131072). Running this sequence through the model will result in indexing errors
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 86 s
+20 requests, 174 s
+30 requests, 261 s
+40 requests, 337 s
+50 requests, 412 s
+60 requests, 491 s
+70 requests, 573 s
+80 requests, 649 s
+90 requests, 729 s
+100 requests, 804 s
+110 requests, 879 s
+120 requests, 964 s
+130 requests, 1055 s
+140 requests, 1153 s
+150 requests, 1250 s
+160 requests, 1339 s
+170 requests, 1430 s
+gen.py:425: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ll += float(lp[t_])
+180 requests, 1518 s
+190 requests, 1593 s
+200 requests, 1671 s
+210 requests, 1755 s
+220 requests, 1823 s
+{"task": "qasper", "method": "kvtc2s:0.2:1.5:0.05:auto:int8:shared:v4", "metrics": {"name": "scrolls_qasper", "alias": "scrolls_qasper", "sample_len": 200, "f1,none": 44.2646, "f1_stderr,none": "N/A"}, "size": {"bpe": 0.27148620322772604, "gpu_bpe": 0.27148620322772604, "cr": 58.93485491997175, "gpu_cr": 58.93485491997175}}
