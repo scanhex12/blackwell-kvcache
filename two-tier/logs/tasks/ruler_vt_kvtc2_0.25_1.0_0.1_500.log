@@ -1,0 +1,132 @@
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 297 | Noises: 5
+Max length 500 | Current length 401 | Noises: 10
+Max length 500 | Current length 524 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 779 | Noises: 10
+Max length 8192 | Current length 1016 | Noises: 20
+Max length 8192 | Current length 1254 | Noises: 30
+Max length 8192 | Current length 1493 | Noises: 40
+Max length 8192 | Current length 1732 | Noises: 50
+Max length 8192 | Current length 1972 | Noises: 60
+Max length 8192 | Current length 2216 | Noises: 70
+Max length 8192 | Current length 2456 | Noises: 80
+Max length 8192 | Current length 2691 | Noises: 90
+Max length 8192 | Current length 2934 | Noises: 100
+Max length 8192 | Current length 3173 | Noises: 110
+Max length 8192 | Current length 3421 | Noises: 120
+Max length 8192 | Current length 3658 | Noises: 130
+Max length 8192 | Current length 3900 | Noises: 140
+Max length 8192 | Current length 4140 | Noises: 150
+Max length 8192 | Current length 4376 | Noises: 160
+Max length 8192 | Current length 4613 | Noises: 170
+Max length 8192 | Current length 4856 | Noises: 180
+Max length 8192 | Current length 5101 | Noises: 190
+Max length 8192 | Current length 5333 | Noises: 200
+Max length 8192 | Current length 5571 | Noises: 210
+Max length 8192 | Current length 5813 | Noises: 220
+Max length 8192 | Current length 6050 | Noises: 230
+Max length 8192 | Current length 6299 | Noises: 240
+Max length 8192 | Current length 6535 | Noises: 250
+Max length 8192 | Current length 6777 | Noises: 260
+Max length 8192 | Current length 7016 | Noises: 270
+Max length 8192 | Current length 7256 | Noises: 280
+Max length 8192 | Current length 7493 | Noises: 290
+Max length 8192 | Current length 7735 | Noises: 300
+Max length 8192 | Current length 7974 | Noises: 310
+Max length 8192 | Current length 8219 | Noises: 320
+Num noises: 310
+ruler_vt: Custom kwargs can be passed to `--metadata` in console (as json string) or to the TaskManager.
+For example --metadata='{"max_seq_lengths":[4096, 8192]}'. For details see task Readme.
+Max length 500 | Current length 297 | Noises: 5
+Max length 500 | Current length 399 | Noises: 10
+Max length 500 | Current length 517 | Noises: 15
+Num noises: 10
+Max length 8192 | Current length 772 | Noises: 10
+Max length 8192 | Current length 1015 | Noises: 20
+Max length 8192 | Current length 1256 | Noises: 30
+Max length 8192 | Current length 1494 | Noises: 40
+Max length 8192 | Current length 1734 | Noises: 50
+Max length 8192 | Current length 1976 | Noises: 60
+Max length 8192 | Current length 2216 | Noises: 70
+Max length 8192 | Current length 2456 | Noises: 80
+Max length 8192 | Current length 2696 | Noises: 90
+Max length 8192 | Current length 2940 | Noises: 100
+Max length 8192 | Current length 3181 | Noises: 110
+Max length 8192 | Current length 3421 | Noises: 120
+Max length 8192 | Current length 3656 | Noises: 130
+Max length 8192 | Current length 3896 | Noises: 140
+Max length 8192 | Current length 4129 | Noises: 150
+Max length 8192 | Current length 4372 | Noises: 160
+Max length 8192 | Current length 4614 | Noises: 170
+Max length 8192 | Current length 4853 | Noises: 180
+Max length 8192 | Current length 5093 | Noises: 190
+Max length 8192 | Current length 5331 | Noises: 200
+Max length 8192 | Current length 5575 | Noises: 210
+Max length 8192 | Current length 5815 | Noises: 220
+Max length 8192 | Current length 6053 | Noises: 230
+Max length 8192 | Current length 6293 | Noises: 240
+Max length 8192 | Current length 6535 | Noises: 250
+Max length 8192 | Current length 6776 | Noises: 260
+Max length 8192 | Current length 7017 | Noises: 270
+Max length 8192 | Current length 7252 | Noises: 280
+Max length 8192 | Current length 7495 | Noises: 290
+Max length 8192 | Current length 7733 | Noises: 300
+Max length 8192 | Current length 7973 | Noises: 310
+Max length 8192 | Current length 8219 | Noises: 320
+Num noises: 310
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 145 s
+20 requests, 256 s
+30 requests, 368 s
+40 requests, 479 s
+50 requests, 591 s
+60 requests, 702 s
+70 requests, 813 s
+80 requests, 925 s
+90 requests, 1036 s
+100 requests, 1148 s
+110 requests, 1260 s
+120 requests, 1370 s
+130 requests, 1482 s
+140 requests, 1593 s
+150 requests, 1704 s
+160 requests, 1816 s
+170 requests, 1927 s
+180 requests, 2039 s
+190 requests, 2150 s
+200 requests, 2262 s
+210 requests, 2373 s
+220 requests, 2484 s
+230 requests, 2597 s
+240 requests, 2708 s
+250 requests, 2818 s
+260 requests, 2929 s
+270 requests, 3040 s
+280 requests, 3152 s
+290 requests, 3262 s
+300 requests, 3374 s
+310 requests, 3486 s
+320 requests, 3597 s
+330 requests, 3709 s
+340 requests, 3821 s
+350 requests, 3932 s
+360 requests, 4044 s
+370 requests, 4155 s
+380 requests, 4267 s
+390 requests, 4379 s
+400 requests, 4491 s
+410 requests, 4602 s
+420 requests, 4713 s
+430 requests, 4824 s
+440 requests, 4936 s
+450 requests, 5048 s
+460 requests, 5159 s
+470 requests, 5270 s
+480 requests, 5382 s
+490 requests, 5493 s
+500 requests, 5604 s
+{"task": "ruler_vt", "method": "kvtc2:0.25:1.0:0.1", "metrics": {"name": "ruler_vt", "alias": "ruler_vt", "sample_len": 500, "4096,none": -1, "4096_stderr,none": "N/A", "8192,none": 0.9984, "8192_stderr,none": "N/A"}, "size": {"bpe": 0.455932520841481, "gpu_bpe": 0.455932520841481, "cr": 35.09291236885226, "gpu_cr": 35.09291236885226}}
