@@ -334,6 +334,70 @@ def layer_scores(sel, Q, Qd, Kex, Vex, Kbase, dK, dV, a, b, P, scale, gen_rng, Q
     return out
 
 
+# ------------------------------------------------------------------ idea 6: the rate-distortion choice of the levels
+
+def _refine(ex, bs, e):
+    """The refinement of one tensor [H, n, D] with the step 2 e sigma; returns the refined tensor and the codes."""
+    Rr = ex.float() - bs.float()
+    sig = Rr.std(1, keepdim=True).clamp_min(1e-6).half().float()
+    q = torch.round(Rr / (2 * e * sig)).clamp(-32767, 32767)
+    return bs.float() + q * 2 * e * sig, q
+
+
+@torch.no_grad()
+def wf_layer(ex, bs, tok_w, levels, ps, n):
+    """The per-page weights, distortions and Deflate-9 bytes of every level of one layer."""
+    npg = -(-n // ps)
+    err = lambda r: page_sum(sum(((ex[j].float() - r[j].float()) ** 2).sum(-1) for j in (0, 1)), ps)
+    d = dict(w={'a': page_sum(tok_w, ps), 'a2': page_sum(tok_w * tok_w, ps)}, Db=err(bs), D={}, R={})
+    for e in levels:
+        (rk, qk), (rv, qv) = _refine(ex[0], bs[0], e), _refine(ex[1], bs[1], e)
+        d['D'][e] = err((rk, rv))
+        d['R'][e] = torch.from_numpy(page_units(qk, qv, npg, ps)).to(kvc.DEV).float()
+        del rk, rv, qk, qv
+    return d
+
+
+@torch.no_grad()
+def wf_variants(wfd, args, eps, fixed, base, exact, CL, a, b, n, L, H, dt, emit, bud):
+    """Every page takes the level of the least w D + lam 8 R (or the base only); lam at the quantiles of the gain per
+    bit of the level eps that refine the fractions args.wf_f of the pages."""
+    ps = args.wf_page
+    for spec in args.wf:
+        lv = [float(x) for x in spec.split(',')]
+        sel_bits = max(1, math.ceil(math.log2(len(lv) + 1)))
+        for wt in args.wf_w:
+            e_ref = eps if eps in lv else lv[len(lv) // 2]
+            ratio = torch.cat([(d['w'][wt] * (d['Db'] - d['D'][e_ref]) / (8 * d['R'][e_ref]).clamp_min(1)).flatten()
+                               for d in wfd])
+            for f in args.wf_f:
+                lam = float(torch.quantile(ratio.float(), 1 - f)) if ratio.numel() < 2 ** 24 else \
+                    float(ratio.float().sort(descending=True).values[int(f * ratio.numel())])
+                st_bytes, counts = 0.0, [0] * (len(lv) + 1)
+                for l, d in enumerate(wfd):
+                    cost = [d['w'][wt] * d['Db']] + [d['w'][wt] * d['D'][e] + lam * 8 * d['R'][e] for e in lv]
+                    choice = torch.stack(cost).argmin(0)                       # [H, npg], 0: the base only
+                    ex = [t.to(kvc.DEV, non_blocking=True) for t in exact[l]]
+                    outk, outv = base[l][0].clone(), base[l][1].clone()
+                    for i, e in enumerate(lv, 1):
+                        m = choice == i
+                        counts[i] += int(m.sum())
+                        if not m.any():
+                            continue
+                        st_bytes += float(d['R'][e][m].sum())
+                        tm = m.repeat_interleave(ps, 1)[:, :n, None]
+                        outk = torch.where(tm, _refine(ex[0], base[l][0], e)[0].to(dt), outk)
+                        outv = torch.where(tm, _refine(ex[1], base[l][1], e)[0].to(dt), outv)
+                    counts[0] += int((choice == 0).sum())
+                    CL[l].keys[0, :, a:b], CL[l].values[0, :, a:b] = outk, outv
+                    del ex, outk, outv
+                bits = fixed + st_bytes * 8 + L * H * (-(-n // ps)) * sel_bits
+                tot = sum(counts)
+                emit(f'wf:{bud}:{spec}:{wt}:{f}|{args.wf_sel}|p{ps}', bits,
+                     dict(base=bud, eps=eps, selector='wf', page=ps, wf=spec, wf_w=wt, wf_f=f,
+                          level_share=[c / tot for c in counts]))
+
+
 # ------------------------------------------------------------------ one prompt
 
 def run_prompt(model, tok, r, y, engines, args, out_f, task):
@@ -406,6 +470,10 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
             ref, units, scores = [], {ps: [] for ps in args.pages}, {ps: {s: [] for s in args.selectors}
                                                                          for ps in args.pages}
             sel = set(args.selectors) - {'none', 'all'}
+            wf_levels = sorted({float(x) for spec in args.wf for x in spec.split(',')})
+            if wf_levels:
+                sel.add(args.wf_sel)
+            wfd = []
             rng = torch.Generator(device=kvc.DEV)
             rng.manual_seed(0)
             for l in range(L):
@@ -430,6 +498,8 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
                 for ps in args.pages:
                     for s in sel:
                         scores[ps][s].append(page_sum(sc[s], ps))
+                if wf_levels:
+                    wfd.append(wf_layer(ex, base[l], sc[args.wf_sel], wf_levels, args.wf_page, n))
                 del Kex, Vex, dK, dV, sc, ex
         t_prep = time.time() - t0
         for ps in args.pages:
@@ -462,6 +532,8 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
                         CL[l].values[0, :, a:b] = torch.where(tm, ref[l][1], base[l][1])
                     Sv = 0.0 if s == 'none' else (1.0 if s == 'all' else S)
                     emit(f'kvtc2:{bud}:{eps}:{Sv}|{s}|p{ps}', bits, dict(base=bud, eps=eps, S=Sv, selector=s, page=ps))
+        if wf_levels:
+            wf_variants(wfd, args, eps, fixed, base, exact, CL, a, b, n, L, H, e.dt, emit, bud)
         restore()
         del base, ref, units, scores
         torch.cuda.empty_cache()
@@ -516,7 +588,16 @@ def main():
     ap.add_argument('--ref', default=None, help='the variant of the paired comparison (default: the first one)')
     ap.add_argument('--name', required=True)
     ap.add_argument('--cal', default='wiki')
+    ap.add_argument('--wf', nargs='*', default=[], help='idea 6: the sets of refinement steps, e.g. 1.5 0.75,1.5,3')
+    ap.add_argument('--wf-sel', default='snap:8:7', help='the token weights of idea 6')
+    ap.add_argument('--wf-w', nargs='+', default=['a', 'a2'], help='a: the weight of a page is its attention, a2: '
+                    'the sum of the squares of the token attention')
+    ap.add_argument('--wf-f', nargs='+', type=float, default=[0.02, 0.03, 0.05, 0.1],
+                    help='lam at the gain per bit of the top fractions of the pages')
+    ap.add_argument('--wf-page', type=int, default=32)
     args = ap.parse_args()
+    if args.wf and args.wf_sel not in args.selectors:
+        args.selectors.append(args.wf_sel)
     for ps in args.pages:
         assert ps % gen.C_EVERY == 0 or ps in (1, 2, 4, 8), ps
 
