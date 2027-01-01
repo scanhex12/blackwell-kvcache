@@ -1,0 +1,45 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "qasper",
+ "method": "kvtc:0.25",
+ "params": {
+  "kind": "kvtc",
+  "budget": 0.25
+ },
+ "limit": 0,
+ "requests": 221,
+ "metrics": {
+  "name": "scrolls_qasper",
+  "alias": "scrolls_qasper",
+  "sample_len": 200,
+  "f1,none": 39.1826,
+  "f1_stderr,none": "N/A"
+ },
+ "size": {
+  "bpe": 0.2303565229704936,
+  "gpu_bpe": 0.2303565229704936,
+  "cr": 69.4575512500223,
+  "gpu_cr": 69.4575512500223
+ },
+ "totals": {
+  "bits": 10864708248.0,
+  "gpu_bits": 10864708248.0,
+  "elems": 47164751872.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 3226.0,
+  "prompt_tokens": 2902109.0,
+  "compressed_tokens": 2877824.0,
+  "seconds": 1479.8735980987549
+ },
+ "seconds": 1493.4492888450623,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
