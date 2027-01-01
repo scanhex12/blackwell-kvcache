@@ -45,14 +45,32 @@ MAX_PROMPT = 8192           # QASPER prompts up to 8K tokens: the copies of the 
 MAX_ANSWER = 32
 NQ_SNAP = 32                # the observation window of the SnapKV selector and its pooling kernel
 SNAP_KERNEL = 7
-SELECTORS = ('attn_gen', 'attn', 'attn2', 'attnmax', 'snapkv', 'err', 'out', 'oracle_attn', 'oracle_out', 'random',
+# also snap:<window>:<kernel> (SnapKV: the attention of the last window prefill queries, max-pooled over kernel tokens)
+SELECTORS = ('h2o', 'h2on', 'attn_gen', 'attn', 'attn2', 'attnmax', 'snapkv', 'err', 'out', 'oracle_attn', 'oracle_out', 'random',
              'none', 'all')
 THREADS = ThreadPoolExecutor(16)
 
 
 # ------------------------------------------------------------------ prompts and exact answers
 
-def load_prompts(model_key, task, n):
+def litm_qfirst(tok, n):
+    """The LITM prompts of run_tasks.litm_examples with the key before the JSON data: the end of the prompt no longer
+    names the key, so the last prefill queries do not point at the needle."""
+    import run_tasks
+    head = 'Extract the value corresponding to the specified key in the JSON object below.\n\n'
+    rows = []
+    for prompt, value, pos in run_tasks.litm_examples(n):
+        i, j = prompt.index('\n\nKey: '), prompt.index('\nCorresponding value:')
+        new = head + prompt[i + 2:j] + '\n\n' + prompt[len(head):i] + '\n\nCorresponding value:'
+        import hashlib
+        rows.append(dict(key='qfirst-' + hashlib.sha1(new.encode()).hexdigest(), kind='gen',
+                         ids=tok(new).input_ids))
+    return rows
+
+
+def load_prompts(model_key, task, n, tok=None):
+    if task == 'litm_qfirst':
+        return litm_qfirst(tok, n)
     rows, seen = [], set()
     for line in open(os.path.join(HERE, 'results', 'tasks', model_key, task, 'prompts.jsonl')):
         r = json.loads(line)
@@ -65,7 +83,25 @@ def load_prompts(model_key, task, n):
     return rows
 
 
-def prefill(model, ids, capture):
+def install_full_capture(model):
+    """A second wrapper of the query hook of gen: with STATE['capture_all'] a list, the queries of every position of
+    every layer are appended to it (in pinned host memory)."""
+    import sys
+    mod = sys.modules[type(model).__module__]
+    if getattr(mod, '_kv_full_hooked', False):
+        return
+    inner = mod.apply_rotary_pos_emb
+
+    def patched(q, k, cos, sin, *a, **kw):
+        qo, ko = inner(q, k, cos, sin, *a, **kw)
+        if gen.STATE.get('capture_all') is not None:
+            gen.STATE['capture_all'].append(qo[0].to('cpu', copy=True))
+        return qo, ko
+    mod.apply_rotary_pos_emb = patched
+    mod._kv_full_hooked = True
+
+
+def prefill(model, ids, capture, capture_all=False):
     """The exact prefill in chunks of gen.PREFILL_CHUNK tokens; with capture, the queries of the last 128 positions
     [L, Hq, 128, D]. Returns the cache, the hidden state of the last position and the queries."""
     P = ids.numel()
@@ -75,6 +111,7 @@ def prefill(model, ids, capture):
     cache = DynamicCache(config=model.config)
     dev_ids = ids[None].to(kvc.DEV)
     Q = None
+    gen.STATE['capture_all'] = [] if capture_all else None
     with torch.no_grad():
         for j in range(len(cuts) - 1):
             last = j + 2 == len(cuts)
@@ -85,11 +122,17 @@ def prefill(model, ids, capture):
             if capture and last:
                 Q = torch.stack(gen.STATE['capture'])
     gen.STATE['capture'] = None
-    return cache, h, Q
+    Qall = None
+    if capture_all:
+        caps = gen.STATE['capture_all']
+        nl = len(caps) // (len(cuts) - 1)
+        Qall = [torch.cat(caps[l::nl], 1) for l in range(nl)]                 # per layer [Hq, P, D] on the host
+    gen.STATE['capture_all'] = None
+    return cache, h, Q, Qall
 
 
 def greedy_answer(model, tok, ids, eos):
-    cache, h, _ = prefill(model, ids, False)
+    cache, h, _, _ = prefill(model, ids, False)
     out, pos = [], ids.numel()
     with torch.no_grad():
         for _ in range(MAX_ANSWER):
@@ -209,7 +252,27 @@ def out_score(A, Qh, dK, dV, Vfull, a, b, scale):
     return s.view(H, rep, n).sum(1)
 
 
-def layer_scores(sel, Q, Qd, Kex, Vex, Kbase, dK, dV, a, b, P, scale, gen_rng):
+def h2o_scores(Qa, K, a, b, scale, block=512):
+    """The attention of every prefill query summed per token of [a, b) (H2O), and the same divided by the number of
+    queries that see the token. Qa [Hq, P, D] on the host, K [H, P, D]. Returns two [H, n]."""
+    Hq, P, D = Qa.shape
+    H = K.shape[0]
+    rep = Hq // H
+    acc = torch.zeros(Hq, P, device=kvc.DEV)
+    kf = K.half()
+    pos = torch.arange(P, device=kvc.DEV)
+    for i in range(0, P, block):
+        q = Qa[:, i:i + block].to(kvc.DEV).half()
+        m = q.shape[1]
+        sc = torch.bmm((q * scale).reshape(H, rep * m, D), kf.transpose(1, 2)).view(Hq, m, P).float()
+        causal = pos[None, :] <= (i + torch.arange(m, device=kvc.DEV))[:, None]
+        acc += torch.softmax(sc.masked_fill(~causal[None], float('-inf')), -1).sum(1)
+        del q, sc
+    s = acc[:, a:b].view(H, rep, b - a).sum(1)
+    return s, s / (P - pos[a:b]).float()[None]
+
+
+def layer_scores(sel, Q, Qd, Kex, Vex, Kbase, dK, dV, a, b, P, scale, gen_rng, Qa=None):
     """Token scores [H, n] of every selector of sel for one layer."""
     out = {}
     n = b - a
@@ -222,7 +285,8 @@ def layer_scores(sel, Q, Qd, Kex, Vex, Kbase, dK, dV, a, b, P, scale, gen_rng):
         A = attention(Q, Kbase, qpos, scale)
         out['attn_gen'] = A[..., a:b].sum(1).view(H, rep, n).sum(1)
         del A
-    if sel & {'attn', 'attn2', 'attnmax', 'snapkv', 'out'}:
+    snaps = [s for s in sel if s.startswith('snap:')]
+    if sel & {'attn', 'attn2', 'attnmax', 'snapkv', 'out'} or snaps:
         A = attention(Q, Kex, qpos, scale)
         Ar = A[..., a:b]
         if 'attn' in sel:
@@ -234,9 +298,15 @@ def layer_scores(sel, Q, Qd, Kex, Vex, Kbase, dK, dV, a, b, P, scale, gen_rng):
         if 'snapkv' in sel:
             s = Ar[:, -NQ_SNAP:].sum(1).view(H, rep, n).sum(1)
             out['snapkv'] = torch.nn.functional.max_pool1d(s[:, None], SNAP_KERNEL, 1, SNAP_KERNEL // 2)[:, 0]
+        for s_ in snaps:
+            w, k = (int(x) for x in s_.split(':')[1:])
+            s = Ar[:, -w:].sum(1).view(H, rep, n).sum(1)
+            out[s_] = s if k == 1 else torch.nn.functional.max_pool1d(s[:, None], k, 1, k // 2)[:, 0]
         if 'out' in sel:
             out['out'] = out_score(A, Q, dK, dV, Vex, a, b, scale)
         del A, Ar
+    if sel & {'h2o', 'h2on'}:
+        out['h2o'], out['h2on'] = h2o_scores(Qa, Kex, a, b, scale)
     if sel & {'oracle_attn', 'oracle_out'}:
         qd = torch.full((Qd.shape[1],), P, device=kvc.DEV)             # the answer sees the whole prompt
         A = attention(Qd, Kex, qd, scale)
@@ -262,7 +332,8 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
     L, H, D, p = e0.L, e0.H, e0.D, e0.p
     layers = e0.layers
     scale = 1 / math.sqrt(D)
-    cache, _, Q = prefill(model, ids, True)
+    need_all = any(s in ('h2o', 'h2on') for s in args.selectors)
+    cache, _, Q, Qall = prefill(model, ids, True, need_all)
     gen.STATE['capture'] = []
     lp_ex = feed_answer(model, cache, y, P)
     Qd = torch.stack(gen.STATE['capture'])
@@ -342,7 +413,8 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
                 Kex[:, a:b], Vex[:, a:b] = ex[0], ex[1]
                 dK = ex[0].float() - base[l][0].float()
                 dV = ex[1].float() - base[l][1].float()
-                sc = layer_scores(sel, Q[l], Qd[l], Kex, Vex, CL[l].keys[0], dK, dV, a, b, P, scale, rng)
+                sc = layer_scores(sel, Q[l], Qd[l], Kex, Vex, CL[l].keys[0], dK, dV, a, b, P, scale, rng,
+                                  Qall[l] if Qall is not None else None)
                 for ps in args.pages:
                     for s in sel:
                         scores[ps][s].append(page_sum(sc[s], ps))
@@ -381,7 +453,7 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
         restore()
         del base, ref, units, scores
         torch.cuda.empty_cache()
-    del cache, exact, Q, Qd
+    del cache, exact, Q, Qd, Qall
     torch.cuda.empty_cache()
     print(f'{task} {r["key"][:8]} P={P} answer={len(y)}: {len(rows)} variants, {time.time() - t0:.1f} s', flush=True)
     return rows
@@ -427,7 +499,7 @@ def main():
     ap.add_argument('--base', nargs='*', default=['0.15:1.5'], help='<budget>:<eps> of the KVTC-2 base')
     ap.add_argument('--S', nargs='+', type=float, default=[0.03])
     ap.add_argument('--selectors', nargs='+', default=['attn_gen', 'attn2', 'out', 'oracle_out', 'random', 'none'],
-                    choices=SELECTORS)
+                    help=f'{SELECTORS} or snap:<window>:<kernel>')
     ap.add_argument('--pages', nargs='+', type=int, default=[16])
     ap.add_argument('--ref', default=None, help='the variant of the paired comparison (default: the first one)')
     ap.add_argument('--name', required=True)
@@ -447,6 +519,7 @@ def main():
         engines['kvtc2'][(bud, eps)] = gen.Engine(model, tok, f'kvtc2:{bud}:{eps}:0.0', Z, ng)
     del Z
     gen.install_query_hook(model)
+    install_full_capture(model)
     eos = {tok.eos_token_id} if not isinstance(tok.eos_token_id, list) else set(tok.eos_token_id)
 
     d = os.path.join(HERE, 'results', 'selbench', args.model)
@@ -459,7 +532,7 @@ def main():
     with open(out_path, 'w') as out_f:
         for spec in args.tasks:
             task, cnt = spec.split(':')
-            for r in load_prompts(args.model, task, int(cnt)):
+            for r in load_prompts(args.model, task, int(cnt), tok):
                 if r['key'] not in answers:
                     answers[r['key']] = greedy_answer(model, tok, torch.tensor(r['ids']), eos)
                     json.dump(answers, open(ans_path, 'w'))
