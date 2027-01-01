@@ -1,0 +1,31 @@
+run_tasks.py:212: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+  tasks = get_task_dict([spec['name']], tm)
+None: No `generation_kwargs` specified in task config, defaulting to {'temperature': 0.0, 'do_sample': False, 'max_gen_toks': 256, 'until': ['\n\n']}
+Overwriting default num_fewshot of scrolls_qasper from None to 2
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10 requests, 163 s
+20 requests, 324 s
+30 requests, 470 s
+40 requests, 614 s
+50 requests, 764 s
+60 requests, 906 s
+70 requests, 1071 s
+80 requests, 1231 s
+90 requests, 1392 s
+100 requests, 1546 s
+110 requests, 1704 s
+120 requests, 1856 s
+130 requests, 2015 s
+140 requests, 2181 s
+150 requests, 2346 s
+160 requests, 2498 s
+170 requests, 2651 s
+gen.py:425: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  ll += float(lp[t_])
+180 requests, 2806 s
+190 requests, 2947 s
+200 requests, 3089 s
+210 requests, 3244 s
+220 requests, 3374 s
+{"task": "qasper", "method": "kvtc2:0.2:1.5:0.05", "metrics": {"name": "scrolls_qasper", "alias": "scrolls_qasper", "sample_len": 200, "f1,none": 43.9547, "f1_stderr,none": "N/A"}, "size": {"bpe": 0.285821595929678, "gpu_bpe": 0.285821595929678, "cr": 55.97897509443812, "gpu_cr": 55.97897509443812}}

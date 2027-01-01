@@ -1,0 +1,48 @@
+{
+ "model": "llama3.1-8b-base",
+ "repo": "unsloth/Meta-Llama-3.1-8B",
+ "task": "qasper",
+ "method": "kvtc2:0.2:1.5:0.05",
+ "params": {
+  "kind": "tt",
+  "budget": 0.2,
+  "eps": 1.5,
+  "S": 0.05,
+  "gpu_only": true
+ },
+ "limit": 0,
+ "requests": 221,
+ "metrics": {
+  "name": "scrolls_qasper",
+  "alias": "scrolls_qasper",
+  "sample_len": 200,
+  "f1,none": 43.9547,
+  "f1_stderr,none": "N/A"
+ },
+ "size": {
+  "bpe": 0.285821595929678,
+  "gpu_bpe": 0.285821595929678,
+  "cr": 55.97897509443812,
+  "gpu_cr": 55.97897509443812
+ },
+ "totals": {
+  "bits": 52937086672.0,
+  "gpu_bits": 52937086672.0,
+  "elems": 185210241024.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 4237.0,
+  "prompt_tokens": 2848491.0,
+  "compressed_tokens": 2825200.0,
+  "seconds": 3379.7216360569
+ },
+ "seconds": 3392.742476463318,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
