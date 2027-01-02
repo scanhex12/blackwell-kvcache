@@ -57,7 +57,9 @@ def label(method):
     if f[0] == 'tt':
         return f'two-tier base {f[1]}, eps {f[2]}, S {float(f[3]):.0%}'
     if f[0] == 'kvtc2':
-        return f'KVTC-2 (all on GPU) base {f[1]}, eps {f[2]}, S {float(f[3]):.0%}'
+        extra = ''.join(', SnapKV ' + x[4:].replace('.', '/') if x.startswith('snap') else f', page {x[1:]}'
+                        for x in f[4:])
+        return f'KVTC-2 (all on GPU) base {f[1]}, eps {f[2]}, S {float(f[3]):.0%}{extra}'
     if method == 'replay:kivi2':
         return 'KIVI 2-bit (official code)'
     if method == 'replay:xkv':

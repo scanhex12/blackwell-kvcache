@@ -27,6 +27,7 @@ Llama, bf16 for Qwen3.5).
 import math
 import sys
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import torch
@@ -41,6 +42,12 @@ F_SEL = 0.05
 PREFILL_CHUNK = 4096
 SEL_FP16 = True          # the page selection in fp16 with bmm per kv head; False: fp32 (LITM, RULER-VT, GSM8K, QASPER up to 2026-12-29)
 STATE = {}
+DEFLATE_POOL = ThreadPoolExecutor(16)   # zlib releases the GIL: the pages of a layer in parallel
+
+
+def _deflate9(buf):
+    co = zlib.compressobj(9, zlib.DEFLATED, -15)
+    return len(co.compress(buf) + co.flush())
 
 
 def parse_method(m):
@@ -52,7 +59,20 @@ def parse_method(m):
     if f[0] in ('tt', 'kvtc2'):
         # tt: the two-tier cache (the base on the GPU, the refinements in host memory, swapped in per decode step);
         # kvtc2: the same encoding with everything on the GPU (the stored pages refined in the cache once)
-        return dict(kind='tt', budget=float(f[1]), eps=float(f[2]), S=float(f[3]), gpu_only=f[0] == 'kvtc2')
+        # optional, kvtc2 only: snap<w>.<k> (the pages ranked by the attention of the last w prefill queries over the
+        # exact keys, max-pooled over k tokens, as SnapKV) and p<tokens> (the page size)
+        d = dict(kind='tt', budget=float(f[1]), eps=float(f[2]), S=float(f[3]), gpu_only=f[0] == 'kvtc2')
+        for x in f[4:]:
+            if x.startswith('snap'):
+                d['snap'] = tuple(int(v) for v in x[4:].split('.'))
+            elif x.startswith('p'):
+                d['page'] = int(x[1:])
+            else:
+                raise ValueError(m)
+        if ('snap' in d or 'page' in d) and not d['gpu_only']:
+            raise ValueError(f'{m}: the SnapKV ranking and the page size are of kvtc2 only')
+        assert d.get('snap', (0, 0))[0] <= 128, 'the hook captures the last 128 queries'
+        return d
     raise ValueError(m)
 
 
@@ -184,10 +204,91 @@ class Engine:
         self.st['gpu_bits'] += bits
         self.st['elems'] += 2 * (b - a) * self.p
 
+    def _page_ranks(self, CL, a, b, Q, ps, w, k):
+        """[L][H, npg] page ranks: the attention of the last w captured queries over the keys in the cache now, summed
+        over the queries and the query heads of a kv head, max-pooled over k tokens (k = 1: none) and summed per page
+        of ps tokens (the last page may be partial)."""
+        L, H, D = self.L, self.H, self.D
+        n = b - a
+        npg = -(-n // ps)
+        P = CL[0].keys.shape[2]
+        rep = Q.shape[1] // H
+        qpos = torch.arange(P - w, P, device=kvc.DEV)
+        causal = torch.arange(P, device=kvc.DEV)[None, :] <= qpos[:, None]
+        out = []
+        for l in range(L):
+            q = Q[l][:, -w:].float()                                        # [Hq, w, D]
+            sc = torch.bmm(q.reshape(H, rep * w, D) / math.sqrt(D), CL[l].keys[0].float().transpose(1, 2))
+            pr = torch.softmax(sc.view(H * rep, w, P).masked_fill(~causal[None], float('-inf')), -1)
+            s = pr[..., a:b].sum(1).view(H, rep, n).sum(1)                 # [H, n]
+            if k > 1:
+                s = torch.nn.functional.max_pool1d(s[:, None], k, 1, k // 2)[:, 0]
+            out.append(torch.nn.functional.pad(s, (0, npg * ps - n)).view(H, npg, ps).sum(-1))
+            del q, sc, pr, s
+        return out
+
+    def _compress_prompt_kvtc2(self, cache, a, b, Q):
+        """kvtc2 with a page size of m['page'] tokens and, with m['snap'] = (w, k), the pages ranked as SnapKV (the
+        last w prefill queries over the exact keys, pooled over k tokens); otherwise ranked as _compress_prompt_tt
+        (the last 128 queries over the keys of the base). Everything on the GPU: the stored pages are refined in the
+        cache once."""
+        L, H, D, p = self.L, self.H, self.D, self.p
+        ps = self.m.get('page', PAGE)
+        n = b - a
+        npg = -(-n // ps)
+        CL = [cache.layers[g] for g in self.layers]
+        snap = self.m.get('snap')
+        ranks = self._page_ranks(CL, a, b, Q, ps, *snap) if snap else None
+        X = self._rows(cache, a, b)
+        m = min(64, n // 128)
+        A, basis_bits = {}, 0
+        for nm in ('k', 'v'):
+            bg = self.Zg[nm]
+            Ua = kvc.residual_svd(bg, X[nm], m, self.ng) if m else None
+            A[nm], bb = kvc.adapted(bg, X[nm], m, Ua, self.ng)
+            basis_bits += bb
+            del Ua
+            torch.cuda.empty_cache()
+        G = {nm: A[nm].allocate(self.m['budget'] * p / 16) for nm in ('k', 'v')}
+        exact = [(CL[l].keys[0, :, a:b].to('cpu', copy=True), CL[l].values[0, :, a:b].to('cpu', copy=True))
+                 for l in range(L)]
+        bits = self._encode_write(cache, a, X, A, G)
+        del X
+        self.cur_B, self.cur_G = A, G
+        if ranks is None:
+            ranks = self._page_ranks(CL, a, b, Q, ps, Q.shape[2], 1)
+        kS = max(1, int(round(self.m['S'] * npg)))
+        eps = self.m['eps']
+        unit = 0
+        for l in range(L):
+            idx = ranks[l].topk(kS, 1).indices                              # [H, kS]
+            mask = torch.zeros(H, npg, dtype=torch.bool, device=kvc.DEV)
+            mask.scatter_(1, idx, True)
+            tm = mask.repeat_interleave(ps, 1)[:, :n, None]                 # [H, n, 1]
+            qs = {}
+            for nm, E, Cl in (('k', exact[l][0], CL[l].keys), ('v', exact[l][1], CL[l].values)):
+                base = Cl[0, :, a:b].float()
+                Rr = E.to(kvc.DEV).float() - base
+                sig = Rr.std(1, keepdim=True).clamp_min(1e-6).half().float()
+                q = torch.round(Rr / (2 * eps * sig)).clamp(-32767, 32767)
+                Cl[0, :, a:b] = torch.where(tm, base + q * 2 * eps * sig, base).to(self.dt)
+                qs[nm] = page_bytes(q, npg, ps)
+                del Rr, q, base
+            bufs = [qs['k'][h][g].tobytes() + qs['v'][h][g].tobytes() for h, row in enumerate(idx.tolist()) for g in row]
+            unit += sum(DEFLATE_POOL.map(_deflate9, bufs, chunksize=64))
+            del qs, bufs
+        del exact, ranks
+        st_bits = unit * 8 + 2 * p * 16 + L * H * npg
+        self.st['bits'] += bits + basis_bits + st_bits
+        self.st['gpu_bits'] += bits + basis_bits + st_bits
+        self.st['elems'] += 2 * n * p
+
     def _compress_prompt_tt(self, cache, a, b, Q):
         """The two-tier cache of the prompt positions [a, b): the per-sequence basis, the base, the page ranks by the
         captured queries Q [L, Hq, nq, D], the refinement and its sizes, the stored pages. Only the stored pages keep
         a copy of their base and of their refinement on the GPU."""
+        if self.m.get('snap') or self.m.get('page'):
+            return self._compress_prompt_kvtc2(cache, a, b, Q)
         L, H, D, p = self.L, self.H, self.D, self.p
         X = self._rows(cache, a, b)
         n = b - a

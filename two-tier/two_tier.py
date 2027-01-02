@@ -99,10 +99,11 @@ def per_byte(B):
     return torch.where(B <= 3, 5, torch.where(B <= 6, 3, torch.where(B <= 15, 2, torch.where(B <= 255, 1, 0))))
 
 
-def page_bytes(q, npg):
-    """q [H, n, D] integer codes of one layer (K or V) -> per head, per page the packed bytes: [H][npg] uint8 arrays."""
+def page_bytes(q, npg, ps=PAGE):
+    """q [H, n, D] integer codes of one layer (K or V) -> per head, per page of ps tokens the packed bytes: [H][npg] uint8
+    arrays (the last page padded with zeros)."""
     H, n, D = q.shape
-    qp = torch.nn.functional.pad(q, (0, 0, 0, npg * PAGE - n)).view(H, npg, PAGE, D).long()
+    qp = torch.nn.functional.pad(q, (0, 0, 0, npg * ps - n)).view(H, npg, ps, D).long()
     out = []
     for h in range(H):
         m = q[h].abs().amax(0).long()
@@ -113,7 +114,7 @@ def page_bytes(q, npg):
             cols = (ks == k).nonzero()[:, 0]
             if cols.numel() == 0:
                 continue
-            z = qp[h][:, :, cols].transpose(1, 2)                       # [npg, c, PAGE]
+            z = qp[h][:, :, cols].transpose(1, 2)                       # [npg, c, ps]
             if k == 0:
                 parts.append(z.to(torch.int16).contiguous().view(torch.uint8).view(npg, -1))
                 continue
@@ -121,8 +122,8 @@ def page_bytes(q, npg):
                 parts.append(z.to(torch.int8).contiguous().view(torch.uint8).view(npg, -1))
                 continue
             u = z + m[cols][None, :, None]
-            g = (PAGE + k - 1) // k
-            u = torch.nn.functional.pad(u, (0, g * k - PAGE)).view(npg, cols.numel(), g, k)
+            g = (ps + k - 1) // k
+            u = torch.nn.functional.pad(u, (0, g * k - ps)).view(npg, cols.numel(), g, k)
             Bc = B[cols][None, :, None]
             b = torch.zeros(u.shape[:3], dtype=torch.long, device=u.device)
             for i in reversed(range(k)):
