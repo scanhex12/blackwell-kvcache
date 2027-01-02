@@ -1,0 +1,55 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "ruler_vt",
+ "method": "kvtc2:0.2:1.5:0.05:snap8.7:p32",
+ "params": {
+  "kind": "tt",
+  "budget": 0.2,
+  "eps": 1.5,
+  "S": 0.05,
+  "gpu_only": true,
+  "snap": [
+   8,
+   7
+  ],
+  "page": 32
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "name": "ruler_vt",
+  "alias": "ruler_vt",
+  "sample_len": 500,
+  "4096,none": -1,
+  "4096_stderr,none": "N/A",
+  "8192,none": 0.9987999999999999,
+  "8192_stderr,none": "N/A"
+ },
+ "size": {
+  "bpe": 0.2721438885385183,
+  "gpu_bpe": 0.2721438885385183,
+  "cr": 58.792428100899336,
+  "gpu_cr": 58.792428100899336
+ },
+ "totals": {
+  "bits": 17634968008.0,
+  "gpu_bits": 17634968008.0,
+  "elems": 64800161792.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 13534.0,
+  "prompt_tokens": 4002790.0,
+  "compressed_tokens": 3953088.0,
+  "seconds": 3308.998774290085
+ },
+ "seconds": 3337.183333873749,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
