@@ -1,4 +1,4 @@
-% KVTC-2 paper draft, 2026-12-30.
+% KVTC-2 paper draft, 2026-12-30; Qwen3.5 results and the choice of the refined pages, 2027-01-02.
 % Plain two-column article so that it compiles anywhere (pdflatex kvtc2 && bibtex kvtc2 && pdflatex kvtc2 x2).
 % For submission: copy the body into the official ICML template (icml20XX.sty), replace the title block with
 % \icmltitle / \icmlauthor, and keep refs.bib.
@@ -38,7 +38,9 @@ comparable stored bits, \method{} lowers the increase of the negative log-likeli
 relative to KVTC. On Lost-in-the-Middle at \cratio{50} total compression (\cratio{65} on the GPU) it keeps 98.8\%
 accuracy, where KVTC reaches 95.8\% at \cratio{52} and 86.6\% at \cratio{72}. Against ShadowKV, which offloads
 uncompressed values, it matches accuracy with a $\sim$35$\times$ smaller cache and 55--100$\times$ less host-to-GPU
-traffic per generated token. \todo{long-context and second-model headline; real-kernel latency.}
+traffic per generated token. On the hybrid Qwen3.5-9B, with the refined pages chosen by the attention of the last
+few prompt queries, \method{} with everything on the GPU keeps 98.6\% on Lost-in-the-Middle at \cratio{52}, where KVTC
+reaches 99.6\% at \cratio{37} and 67.2\% at \cratio{72}. \todo{long-context headline; real-kernel latency.}
 \end{abstract}
 
 \section{Introduction}
@@ -67,7 +69,11 @@ is enough for most of the cache as long as the attended tokens are reconstructed
   perplexity cost of KVTC by about two thirds at the same bits (Section~\ref{sec:nll}).
   \item An evaluation in KVTC's protocol against KVTC (our reimplementation, which reproduces its reported numbers),
   KIVI, xKV and ShadowKV with the authors' code, on five tasks and on perplexity (Section~\ref{sec:results}).
-  \todo{long context 32K--128K; second model; real latency.}
+  \item A study of the choice of the refined pages on a fast proxy bench (the KL divergence of the answer distribution,
+  rank correlation 0.89 with task accuracy): the attention of the last 8 prompt queries, max-pooled over neighbouring
+  tokens, closes 84\% of the gap to an oracle, against 38\% for the attention of the last 128 queries
+  (Section~\ref{sec:ablations}).
+  \todo{long context 32K--128K; real latency.}
 \end{itemize}
 
 \section{Background}
@@ -119,10 +125,22 @@ with the uniform step $2\varepsilon\sigma_c$,
   q = \operatorname{round}\!\left(\frac{r}{2\varepsilon\sigma_c}\right), \qquad
   \bigl|x - (\hat{x} + 2\varepsilon\sigma_c q)\bigr| \le \varepsilon\sigma_c .
 \end{equation}
-Only a fraction $S$ of the pages is stored: those with the largest attention mass of the last 128 prefill queries on
-the base keys, per layer and kv head. Each stored page is an independent Deflate chunk; inside a page, the codes of one
+Only a fraction $S$ of the pages is stored, the same number per layer and kv head, chosen by one of two rankings
+(Section~\ref{sec:choice}). Each stored page is an independent Deflate chunk; inside a page, the codes of one
 channel are packed several per byte in base $2\max|q| + 1$. The size counts the chunks, $\sigma_c$ in fp16 and one bit
 per page.
+
+\subsection{Choice of the stored pages}
+\label{sec:choice}
+
+\emph{Last-128} (the original choice): pages of 16 tokens ranked by the attention mass of the last 128 prefill queries
+over the keys of the base, summed over the query heads of a kv head.
+\emph{SnapKV-style}: pages of 32 tokens ranked by the attention of the last $w = 8$ prefill queries over the exact keys,
+summed over the queries and the query heads, then max-pooled over $k = 7$ neighbouring tokens before the sum per page.
+This is the observation-window score of SnapKV~\citep{snapkv}, used here to choose what to refine rather than what to
+evict. The pooling and the larger page matter when the content the answer needs follows the tokens the prompt's end
+points at: in key--value retrieval, the last queries attend to the key that matches the question, while decoding
+copies the value after it (Section~\ref{sec:ablations}).
 
 \subsection{Decoding with page swapping}
 \label{sec:decoding}
@@ -133,6 +151,12 @@ selected. A selected page that has a stored refinement is replaced by base + ref
 selected returns to its base. Only the refinements of pages not selected at the previous step are fetched from the
 host. Tokens generated after the prompt are compressed into the base every 16 tokens, as in KVTC's protocol, without
 refinement. \todo{decide whether the selection reads the current cache (now) or the base only.}
+
+\paragraph{All on the GPU.} In the simplest variant, the stored pages are written into the cache as base +
+refinement once, after the prefill, and there is no per-step selection, no host tier and no traffic; the GPU holds
+everything stored, so the GPU CR equals the total CR. With $S$ of a few percent, this variant has the task accuracy of
+the swapping one in our runs (Llama-3.1-8B, LITM: 99.6 / 98.6 / 95.6 at 32 / 50 / 64$\times$ both ways), and the Qwen3.5
+results (Section~\ref{sec:qwen}) use it.
 
 \subsection{Cost}
 \label{sec:cost}
@@ -146,8 +170,11 @@ and the fetch and swap of newly selected stored pages: 0.2--0.6\,MB per generate
 \label{sec:setup}
 
 \paragraph{Models.}
-Tasks: Llama-3.1-8B base, as in KVTC's Table~2. Perplexity: Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct.
-\todo{a second model on tasks; a model of $\geq$32B.}
+Tasks: Llama-3.1-8B base, as in KVTC's Table~2, and Qwen3.5-9B base. Perplexity: Llama-3.1-8B-Instruct and
+Qwen2.5-7B-Instruct. Qwen3.5-9B is a hybrid: 8 of its 32 layers use full attention (4 kv heads of dimension 256, so
+$p = 8 \cdot 4 \cdot 256 = 8192$), and the other 24 are linear-attention layers with a recurrent state of constant size,
+which no method compresses and which the CR does not count. Its shared basis has $N_G = 2048$ components too, a quarter
+of $p$ against a sixteenth for Llama. \todo{a model of $\geq$32B.}
 
 \paragraph{Protocol (KVTC, Section~4).}
 Exact prefill; the first token comes from it. Then the cache is compressed except 4 sink tokens and an exact tail of
@@ -286,6 +313,53 @@ Table~\ref{tab:tasks}:
 \todo{bootstrap confidence intervals; Figure 2: LITM accuracy by answer position; Figure 3: accuracy vs total and vs GPU
 CR for LITM and QASPER.}
 
+\subsection{A second model: Qwen3.5-9B}
+\label{sec:qwen}
+
+\begin{table}[t]
+\centering\small
+\caption{Qwen3.5-9B base, score $\cdot$ CR; \method{} with everything on the GPU (GPU CR = total CR). $b$ / $\varepsilon$
+/ $S$, and the choice of the refined pages (Section~\ref{sec:choice}).}
+\label{tab:qwen}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccc}
+\toprule
+Method & LITM & RULER 8K & QASPER \\
+\midrule
+vanilla & 100.0 & 100.0 & 45.4 \\
+KVTC 1.0 & 99.6 $\cdot$ 19 & 100.0 $\cdot$ 24 & 45.2 $\cdot$ 18 \\
+KVTC 0.5 & 99.6 $\cdot$ 37 & 99.8 $\cdot$ 46 & 46.0 $\cdot$ 35 \\
+KVTC 0.25 & 67.2 $\cdot$ 72 & 98.0 $\cdot$ 93 & 39.2 $\cdot$ 70 \\
+\midrule
+\multicolumn{4}{l}{\emph{\method{}, last-128 pages of 16}} \\
+0.5 / 1.0 / 30\% & 99.8 $\cdot$ 15 & 100.0 $\cdot$ 16 & 45.3 $\cdot$ 15 \\
+0.25 / 1.0 / 10\% & 94.4 $\cdot$ 33 & 99.9 $\cdot$ 35 & 44.2 $\cdot$ 35 \\
+0.2 / 1.5 / 5\% & 70.8 $\cdot$ 52 & 99.2 $\cdot$ 57 & 42.6 $\cdot$ 56 \\
+\midrule
+\multicolumn{4}{l}{\emph{\method{}, SnapKV-style pages of 32}} \\
+0.25 / 1.0 / 10\% & 99.8 $\cdot$ 34 & \todo{} & \todo{} \\
+0.2 / 1.5 / 5\% & 98.6 $\cdot$ 52 & \todo{} & \todo{} \\
+0.15 / 1.5 / 3\% & \todo{} $\cdot$ 68 & -- & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:qwen}:
+\begin{itemize}
+  \item Qwen3.5 is more sensitive to compression than Llama: KVTC 0.25 drops LITM to 67.2 (86.6 on Llama), evenly over
+  the positions of the answer (81.7 / 50.5 / 57.8 / 64.2 / 80.4 by fifths).
+  \item With the last-128 choice of pages, \method{} falls behind KVTC on LITM at comparable CR (94.4 at 33$\times$
+  against 99.6 at 37$\times$; 70.8 at 52$\times$). The proxy bench (Section~\ref{sec:ablations}) locates the cause
+  in the choice of the pages, not in the code: refining the 5\% of pages that an oracle (the attention of the answer
+  itself) picks brings the KL divergence of the answer to 0.0000, and the base alone is at 0.58.
+  \item With the SnapKV-style choice, the same bit budgets give 99.8 at 34$\times$ and 98.6 at 52$\times$ (by fifths:
+  99.1 / 97.8 / 96.1 / 100 / 100), that is KVTC 0.5's accuracy at 1.4$\times$ its compression, and 31 points above
+  KVTC 0.25 at a CR between KVTC 0.5 and 0.25. \todo{a KVTC point at $\sim$52$\times$ on Qwen; the 0.15 point (81.4 on
+  the first 274 of 500 prompts at 68$\times$); RULER and QASPER with the new choice; Llama rerun with the new choice.}
+  \item RULER-VT at 8K and QASPER do not separate the methods at 33--57$\times$ on Qwen either; at 70$\times$ KVTC
+  loses 6 F1 on QASPER (39.2).
+\end{itemize}
+
 \subsection{Long context}
 \label{sec:long}
 
@@ -323,6 +397,52 @@ time-to-first-token against vanilla, KVTC and ShadowKV; selection by page summar
 \subsection{Ablations}
 \label{sec:ablations}
 
+\paragraph{Choice of the refined pages.}
+Task runs take hours per configuration, so we compare choices on a proxy bench. For each prompt, the answer of the
+exact model (greedy, up to 32 tokens) is fed teacher-forced to the compressed cache, and we measure the KL divergence
+between the exact and compressed next-token distributions over the answer positions. The prefill, the base and the
+refinement of all pages are computed once per prompt, and every choice only changes which pages get their refinement,
+so dozens of choices cost seconds each. On 30 LITM prompts and 11 KVTC and \method{} configurations of known accuracy,
+the mean KL has a Spearman correlation of 0.89 with LITM accuracy. We report the share of the gap between the base
+alone and all pages refined that a choice closes at $S = 3\%$.
+
+\begin{table}[t]
+\centering\small
+\caption{Choice of the refined pages, Llama-3.1-8B, base 0.15 / $\varepsilon$ 1.5 / $S$ 3\% ($\sim$67$\times$): the
+share of the KL gap closed (base only: 0\%, all pages refined: 100\%) on 10 LITM, 10 LITM with the key before the
+data (key 1st), 10 RULER-VT and 3 QASPER prompts, and the mean KL. SnapKV $w$/$k$: window of the $w$ last queries,
+pooling over $k$ tokens ($k = 1$: none; 32/7 are SnapKV's defaults). Oracle: the attention of the answer itself.
+H2O: the attention of all prefill queries.}
+\label{tab:choice}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccc}
+\toprule
+Choice & page & LITM & key 1st & RULER & QASP. & KL \\
+\midrule
+oracle & 16 & 100 & 98 & 98 & 97 & 0.0034 \\
+SnapKV 8/7 & 32 & 98 & 75 & 75 & 89 & 0.0130 \\
+SnapKV 8/15 & 32 & 99 & 80 & 75 & 80 & 0.0129 \\
+SnapKV 8/1 & 32 & 90 & 69 & 70 & 89 & 0.0154 \\
+SnapKV 16/7 & 32 & 98 & 44 & 83 & 82 & 0.0163 \\
+SnapKV 32/7 & 64 & 97 & 26 & 73 & 68 & 0.0222 \\
+last-128 & 16 & $-5$ & 41 & 51 & 64 & 0.0301 \\
+H2O, normalized & 16 & 1 & 21 & 28 & 14 & 0.0425 \\
+H2O & 16 & $-252$ & 40 & 36 & 6 & 0.0496 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:choice}: a short window is best, because the last few queries (``Corresponding value:'') already look
+for the answer and more queries dilute them; pooling helps; pages of 32 balance LITM, which prefers large pages, and
+RULER, which prefers small ones. With the key placed before the data, so that the end of the prompt does not name it,
+the 8-query window still closes 75--80\%. Accumulated attention over the whole prefill (H2O~\citep{h2o}) favours early tokens and
+is worse than no refinement on LITM. On Qwen3.5 (20 LITM prompts, base 0.2 / 1.5 / 5\%), the last-128 choice has a
+mean KL of 0.249 with pages of 16 and 0.0056 with pages of 32, and the SnapKV-style choice 0.0002, at the level of
+KVTC 0.5 (0.0003): with UUIDs split into single digits, a key--value pair takes $\sim$70 tokens, and a page of 16 that
+holds the matched key misses the value. \todo{the rate--distortion allocation of several refinement steps
+(water-filling over the page scores): $\times$1.37 CR at equal KL on Llama, $\times$0.85 on Qwen, where covering more
+pages matters more than refining few; a two-stage variant is running.}
+
 \todo{on LITM and QASPER: $m \in \{0, 16, 32, 64, 128\}$; $S = 0$ at matched total bits and $S \in \{2, 5, 10, 30\}\%$;
 $\varepsilon \in \{0.5, 1, 1.5, 2\}$; $F_{\mathrm{sel}} \in \{2, 5, 10\}\%$; selection by the current query against a
 fixed prefill selection; page size 8 / 16 / 32; calibration domain.}
@@ -339,8 +459,9 @@ decode attention.}
 \section{Limitations}
 \label{sec:limitations}
 
-Compression and the host tier are simulated; there is no end-to-end latency yet. One model on tasks, 8B, contexts up
-to 16K. Tokens generated during decoding get only the base. The page selection needs the query of each layer, so the
+Compression and the host tier are simulated; there is no end-to-end latency yet. Two models on tasks, 8B and 9B,
+contexts up to 16K; the Llama task results use the last-128 choice of pages. The min--max shift and scale of the base
+are fp16 per token and group, 6--10\% of the base bits on Llama and 14--16\% on Qwen3.5 at 0.15--0.2 bits. Tokens generated during decoding get only the base. The page selection needs the query of each layer, so the
 fetch of refinements is on the critical path unless predicted a layer ahead. \todo{hit rate of a one-layer-ahead
 prediction.}
 
