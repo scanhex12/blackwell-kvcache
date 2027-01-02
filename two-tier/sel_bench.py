@@ -398,6 +398,51 @@ def wf_variants(wfd, args, eps, fixed, base, exact, CL, a, b, n, L, H, dt, emit,
                           level_share=[c / tot for c in counts]))
 
 
+@torch.no_grad()
+def tier_variants(wfd, args, eps, fixed, base, exact, CL, a, b, n, L, H, dt, emit, bud, scores):
+    """Idea 6 by rank (no division by the bytes): the top S of the pages by the score of args.wf_sel get the step eps
+    (the coverage of the binary choice), the top u of those the finer step f (spec f<f>x<u>), and optionally the next
+    r S pages the coarser step c (spec +c<c>x<r>)."""
+    ps = args.wf_page
+    for spec in args.tiers:
+        parts = {}
+        for t in spec.split('+'):
+            step, frac = t[1:].split('x')
+            parts[t[0]] = (float(step), float(frac))
+        for S in args.S:
+            st_bytes, sel_bits = 0.0, 2
+            for l, d in enumerate(wfd):
+                sc = scores[l]                                                 # [H, npg]
+                npg = sc.shape[1]
+                order = sc.argsort(1, descending=True)
+                rank = torch.empty_like(order)
+                rank.scatter_(1, order, torch.arange(npg, device=kvc.DEV).expand(H, npg))
+                kS = max(1, int(round(S * npg)))
+                choice = {eps: rank < kS}
+                if 'f' in parts:
+                    f, u = parts['f']
+                    fine = rank < max(1, int(round(u * kS)))
+                    choice[eps] = choice[eps] & ~fine
+                    choice[f] = fine
+                if 'c' in parts:
+                    c, r = parts['c']
+                    choice[c] = (rank >= kS) & (rank < kS + int(round(r * kS)))
+                ex = [t.to(kvc.DEV, non_blocking=True) for t in exact[l]]
+                outk, outv = base[l][0].clone(), base[l][1].clone()
+                for e, m in choice.items():
+                    if not m.any():
+                        continue
+                    st_bytes += float(d['R'][e][m].sum())
+                    tm = m.repeat_interleave(ps, 1)[:, :n, None]
+                    outk = torch.where(tm, _refine(ex[0], base[l][0], e)[0].to(dt), outk)
+                    outv = torch.where(tm, _refine(ex[1], base[l][1], e)[0].to(dt), outv)
+                CL[l].keys[0, :, a:b], CL[l].values[0, :, a:b] = outk, outv
+                del ex, outk, outv
+            bits = fixed + st_bytes * 8 + L * H * (-(-n // ps)) * sel_bits
+            emit(f'tier:{bud}:{spec}:{S}|{args.wf_sel}|p{ps}', bits,
+                 dict(base=bud, eps=eps, selector='tier', page=ps, tier=spec, S=S))
+
+
 # ------------------------------------------------------------------ one prompt
 
 def run_prompt(model, tok, r, y, engines, args, out_f, task):
@@ -470,7 +515,9 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
             ref, units, scores = [], {ps: [] for ps in args.pages}, {ps: {s: [] for s in args.selectors}
                                                                          for ps in args.pages}
             sel = set(args.selectors) - {'none', 'all'}
-            wf_levels = sorted({float(x) for spec in args.wf for x in spec.split(',')})
+            wf_levels = sorted({float(x) for spec in args.wf for x in spec.split(',')} |
+                               ({eps} | {float(t[1:].split('x')[0]) for spec in args.tiers for t in spec.split('+')}
+                                if args.tiers else set()))
             if wf_levels:
                 sel.add(args.wf_sel)
             wfd = []
@@ -532,8 +579,11 @@ def run_prompt(model, tok, r, y, engines, args, out_f, task):
                         CL[l].values[0, :, a:b] = torch.where(tm, ref[l][1], base[l][1])
                     Sv = 0.0 if s == 'none' else (1.0 if s == 'all' else S)
                     emit(f'kvtc2:{bud}:{eps}:{Sv}|{s}|p{ps}', bits, dict(base=bud, eps=eps, S=Sv, selector=s, page=ps))
-        if wf_levels:
+        if args.wf:
             wf_variants(wfd, args, eps, fixed, base, exact, CL, a, b, n, L, H, e.dt, emit, bud)
+        if args.tiers:
+            tier_variants(wfd, args, eps, fixed, base, exact, CL, a, b, n, L, H, e.dt, emit, bud,
+                          scores[args.wf_page][args.wf_sel])
         restore()
         del base, ref, units, scores
         torch.cuda.empty_cache()
@@ -595,8 +645,10 @@ def main():
     ap.add_argument('--wf-f', nargs='+', type=float, default=[0.02, 0.03, 0.05, 0.1],
                     help='lam at the gain per bit of the top fractions of the pages')
     ap.add_argument('--wf-page', type=int, default=32)
+    ap.add_argument('--tiers', nargs='*', default=[], help='idea 6 by rank: f<step>x<u> (the top u of the top S pages '
+                    'at the finer step), +c<step>x<r> (the next r S pages at the coarser step), e.g. f0.5x0.3+c3x1')
     args = ap.parse_args()
-    if args.wf and args.wf_sel not in args.selectors:
+    if (args.wf or args.tiers) and args.wf_sel not in args.selectors:
         args.selectors.append(args.wf_sel)
     for ps in args.pages:
         assert ps % gen.C_EVERY == 0 or ps in (1, 2, 4, 8), ps

@@ -1,4 +1,4 @@
-"""Idea 6 against the binary choice at the same compression: the curves KL(CR) of sel_bench.py --wf.
+"""Idea 6 against the binary choice at the same compression: the curves KL(CR) of sel_bench.py --wf and --tiers.
 
 python wf_compare.py results/selbench/<model>/wf1.jsonl [--geo]
 
@@ -23,6 +23,8 @@ def curves(rows):
         if v.startswith('wf:'):
             _, bud, spec, wt, f = v.split('|')[0].split(':')
             out[f'wf {spec} {wt}'].append((float(f), r['task'], r['key'], r['cr'], r['kl']))
+        elif v.startswith('tier:'):
+            out[f'tier {r["tier"]}'].append((r['S'], r['task'], r['key'], r['cr'], r['kl']))
         elif r.get('selector') not in ('none', 'all') and v.startswith('kvtc2:'):
             out['binary'].append((r['S'], r['task'], r['key'], r['cr'], r['kl']))
     return out
