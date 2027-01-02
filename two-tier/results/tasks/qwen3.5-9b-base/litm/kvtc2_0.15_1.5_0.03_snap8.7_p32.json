@@ -1,0 +1,56 @@
+{
+ "model": "qwen3.5-9b-base",
+ "repo": "Qwen/Qwen3.5-9B-Base",
+ "task": "litm",
+ "method": "kvtc2:0.15:1.5:0.03:snap8.7:p32",
+ "params": {
+  "kind": "tt",
+  "budget": 0.15,
+  "eps": 1.5,
+  "S": 0.03,
+  "gpu_only": true,
+  "snap": [
+   8,
+   7
+  ],
+  "page": 32
+ },
+ "limit": 500,
+ "requests": 500,
+ "metrics": {
+  "exact_match": 80.0,
+  "by_gold_position_quintile": {
+   "0": 80.73394495412845,
+   "1": 78.02197802197803,
+   "2": 71.56862745098039,
+   "3": 90.56603773584905,
+   "4": 78.26086956521739
+  }
+ },
+ "size": {
+  "bpe": 0.23627732051810557,
+  "gpu_bpe": 0.23627732051810557,
+  "cr": 67.71703676389856,
+  "gpu_cr": 67.71703676389856
+ },
+ "totals": {
+  "bits": 13230288272.0,
+  "gpu_bits": 13230288272.0,
+  "elems": 55994744832.0,
+  "fetched_bytes": 0.0,
+  "sel_pages": 0.0,
+  "hit_pages": 0.0,
+  "steps": 16414.0,
+  "prompt_tokens": 3461420.0,
+  "compressed_tokens": 3415648.0,
+  "seconds": 3162.7448420524597
+ },
+ "seconds": 3163.073073387146,
+ "protocol": {
+  "sink": 4,
+  "window": "112..127",
+  "every": 16,
+  "f_sel": 0.05,
+  "calibration": "wiki"
+ }
+}
